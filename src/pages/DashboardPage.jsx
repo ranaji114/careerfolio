@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { getTemplate } from '../data/templates';
 import { BLOCK_TYPES } from '../data/defaultPortfolio';
 import { getPublicPortfolioUrl } from '../utils/publicRouting';
 import { getViewCount } from '../utils/analytics';
@@ -52,7 +51,6 @@ export default function DashboardPage({
   onCreate,
   onOpenAIGenerator,
   onEdit,
-  onOpenResume,
   onPreview,
   onRemove,
   onDuplicate,
@@ -92,7 +90,7 @@ export default function DashboardPage({
         <h1>
           {greeting}, {firstName} <span>✦</span>
         </h1>
-        <p>Keep building a body of work you're proud to share — portfolios & ATS resumes in 1-click sync.</p>
+        <p>Keep building a body of work you're proud to share.</p>
         <div className="dashboard-hero-actions">
           <button className="button button-dark" onClick={onCreate}>
             New portfolio <span>+</span>
@@ -153,7 +151,6 @@ export default function DashboardPage({
         ) : (
           <div className="dashboard-grid">
             {portfolios.map((portfolio) => {
-              const t = getTemplate(portfolio.templateId);
               const name = getPortfolioName(portfolio);
               const role = getPortfolioRole(portfolio);
               const projCount = getProjectCount(portfolio);
@@ -166,45 +163,40 @@ export default function DashboardPage({
                   {/* Visual cover */}
                   <div
                     className="dashboard-cover"
-                    style={{ background: t.bg, cursor: 'pointer' }}
-                    onClick={() => onEdit(portfolio.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && onEdit(portfolio.id)}
-                    aria-label={`Edit ${name}`}
+                    style={{ background: '#0e131f' }}
                   >
                     <span style={{
                       fontFamily: 'DM Mono, monospace',
                       fontSize: 9,
-                      color: t.muted,
+                      color: '#7af844',
                       textTransform: 'uppercase',
                       letterSpacing: '0.08em',
                     }}>
-                      {t.name} · {t.type}
+                      Portfolio Profile
                     </span>
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
                       <p style={{
                         margin: 0,
-                        fontFamily: t.font === 'mono' ? 'DM Mono, monospace' : 'DM Sans, sans-serif',
+                        fontFamily: 'DM Sans, sans-serif',
                         fontSize: 22, fontWeight: 700, letterSpacing: '-0.05em',
-                        color: t.ink, lineHeight: 1,
+                        color: '#f8fafc', lineHeight: 1,
                       }}>
                         {name}
                       </p>
                       {role && (
-                        <p style={{ margin: 0, fontSize: 11, color: t.muted, lineHeight: 1.3 }}>
+                        <p style={{ margin: 0, fontSize: 11, color: '#94a3b8', lineHeight: 1.3 }}>
                           {role.length > 65 ? role.slice(0, 65) + '…' : role}
                         </p>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                        <i style={{ width: 20, height: 20, borderRadius: '50%', background: t.accent, display: 'block', flexShrink: 0 }} />
-                        <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 9, color: portfolio.published ? t.accent : t.muted }}>
-                          {portfolio.published ? '● LIVE' : '○ DRAFT'}
+                        <i style={{ width: 12, height: 12, borderRadius: '50%', background: '#7af844', display: 'block', flexShrink: 0 }} />
+                        <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 9, color: '#7af844' }}>
+                          ● ACTIVE
                         </span>
                       </div>
-                      <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 9, color: t.muted }}>
+                      <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 9, color: '#94a3b8' }}>
                         {projCount} project{projCount !== 1 ? 's' : ''}
                       </span>
                     </div>
@@ -233,7 +225,7 @@ export default function DashboardPage({
                     {/* Completion bar */}
                     <div className="dashboard-completion-bar" style={{ marginTop: 12, marginBottom: 12 }}>
                       <div className="dashboard-completion-track" style={{ height: 6, background: '#e2e4d8', borderRadius: 3, overflow: 'hidden' }}>
-                        <div className="dashboard-completion-fill" style={{ width: `${score}%`, height: '100%', background: t.accent, transition: 'width 0.3s' }} />
+                        <div className="dashboard-completion-fill" style={{ width: `${score}%`, height: '100%', background: '#7af844', transition: 'width 0.3s' }} />
                       </div>
                       <span className="dashboard-completion-label" style={{ fontSize: 11, color: '#686b62', marginTop: 4, display: 'block' }}>
                         {score >= 100 ? 'Profile complete ✓' : `${score}% complete`}
@@ -241,7 +233,6 @@ export default function DashboardPage({
                     </div>
 
                     <div className="card-actions">
-                      <button onClick={() => onEdit(portfolio.id)}>Edit</button>
                       <button
                         className="card-copy-link-btn"
                         onClick={() => handleCopyLink(portfolio)}
@@ -249,7 +240,6 @@ export default function DashboardPage({
                       >
                         {copiedId === portfolio.id ? 'Copied! ✓' : 'Copy link'}
                       </button>
-                      <button onClick={() => onOpenResume?.(portfolio.id)} style={{ color: '#0284c7', fontWeight: 600 }}>📄 Resume</button>
                       <a
                         href={getPublicPortfolioUrl(portfolio)}
                         target="_blank"
@@ -259,10 +249,9 @@ export default function DashboardPage({
                       >
                         🌐 Live Site ↗
                       </a>
-                      <button onClick={() => onPreview(portfolio.id)}>Preview</button>
                       <button onClick={() => {
                         const newId = onDuplicate(portfolio.id);
-                        if (newId) onEdit(newId);
+                        if (newId) onOpenResume?.(newId);
                       }}>Duplicate</button>
                       {!isSeed && (
                         <button

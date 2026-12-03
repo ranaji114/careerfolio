@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { nanoid } from 'nanoid';
-import { BLOCK_TYPES, createBlock } from '../data/defaultPortfolio';
+import { BLOCK_TYPES } from '../data/defaultPortfolio';
+import ImageCropModal from '../components/shared/ImageCropModal';
 
-const BLOCK_LABELS = {
+// ─── Block metadata (shared with the section navigator) ──────────────────────
+
+export const BLOCK_LABELS = {
   [BLOCK_TYPES.HERO]: 'Hero / Header',
   [BLOCK_TYPES.ABOUT]: 'About Me',
   [BLOCK_TYPES.PROJECTS]: 'Projects',
@@ -20,7 +23,7 @@ const BLOCK_LABELS = {
   [BLOCK_TYPES.BLOG]: 'Blog / Case Study',
 };
 
-const BLOCK_ICONS = {
+export const BLOCK_ICONS = {
   [BLOCK_TYPES.HERO]: '⌂',
   [BLOCK_TYPES.ABOUT]: '◉',
   [BLOCK_TYPES.PROJECTS]: '◈',
@@ -37,6 +40,8 @@ const BLOCK_ICONS = {
   [BLOCK_TYPES.CONTACT_FORM]: '✉',
   [BLOCK_TYPES.BLOG]: '◧',
 };
+
+// ─── Small shared field primitives ───────────────────────────────────────────
 
 function Input({ label, value, onChange, type = 'text', placeholder }) {
   return (
@@ -56,68 +61,99 @@ function Textarea({ label, value, onChange, placeholder, rows = 4 }) {
   );
 }
 
-// ─── Block-specific editors ───────────────────────────────────────────────────
+// ─── Block-specific editors ──────────────────────────────────────────────────
 
 function HeroEditor({ data, onChange }) {
   const upd = (key, val) => onChange({ ...data, [key]: val });
+  const [cropSrc, setCropSrc] = useState(null);
+  const fileInputRef = useRef(null);
+
+  // File selection → data URL → crop modal → confirmed crop into hero.avatar
+  const handleFileSelected = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-selecting the same file
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setCropSrc(String(ev.target?.result || ''));
+    reader.readAsDataURL(file);
+  };
+
+  const handleCropComplete = (croppedDataUrl) => {
+    upd('avatar', croppedDataUrl);
+    setCropSrc(null);
+  };
+
   return (
     <div className="ep-editor-fields">
-      {/* Profile Photo Upload directly from computer */}
+      {/* Profile photo: upload → crop → avatar */}
       <div className="ep-field">
-        <span>Profile Photo / Avatar</span>
+        <span>Profile photo</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 6 }}>
           {data.avatar ? (
-            <div style={{ position: 'relative', width: 56, height: 56, borderRadius: '50%', overflow: 'hidden', border: '2px solid #a3e635', flexShrink: 0 }}>
+            <div
+              style={{
+                position: 'relative',
+                width: 56,
+                height: 56,
+                borderRadius: '50%',
+                overflow: 'hidden',
+                border: '2px solid #a3e635',
+                flexShrink: 0,
+              }}
+            >
               <img src={data.avatar} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
           ) : (
-            <div style={{ width: 56, height: 56, borderRadius: '50%', background: '#1c1f19', border: '1px dashed #4b5563', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontSize: 20, flexShrink: 0 }}>
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: '50%',
+                background: '#1c1f19',
+                border: '1px dashed #4b5563',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#9ca3af',
+                fontSize: 20,
+                flexShrink: 0,
+              }}
+            >
               📷
             </div>
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: '#23281e',
-                color: '#a3e635',
-                border: '1px solid #365314',
-                padding: '6px 12px',
-                borderRadius: 6,
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: 'pointer',
-                width: 'fit-content',
-              }}
+            <button
+              type="button"
+              className="ep-add-btn"
+              style={{ width: 'fit-content', margin: 0 }}
+              onClick={() => fileInputRef.current?.click()}
             >
-              📁 Choose Photo from Computer
-              <input
-                type="file"
-                accept="image/*"
-                style={{ display: 'none' }}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (uploadEvent) => {
-                      upd('avatar', uploadEvent.target.result);
-                    };
-                    reader.readAsDataURL(file);
-                  }
-                }}
-              />
-            </label>
-
+              Upload photo
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={handleFileSelected}
+            />
             {data.avatar && (
               <button
                 type="button"
                 onClick={() => upd('avatar', '')}
-                style={{ background: 'none', border: 'none', color: '#ef4444', fontSize: 11, textAlign: 'left', cursor: 'pointer', padding: 0 }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#ef4444',
+                  fontSize: 11,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
               >
-                ✕ Remove Photo
+                ✕ Remove
               </button>
             )}
           </div>
@@ -162,6 +198,15 @@ function HeroEditor({ data, onChange }) {
             + Add stat
           </button>
         </div>
+      )}
+
+      {cropSrc && (
+        <ImageCropModal
+          imageSrc={cropSrc}
+          aspectRatio="1:1"
+          onComplete={handleCropComplete}
+          onCancel={() => setCropSrc(null)}
+        />
       )}
     </div>
   );
@@ -525,150 +570,28 @@ function getEditor(type) {
   return map[type] || null;
 }
 
-// ─── Main Editor Panel ────────────────────────────────────────────────────────
+// ─── Focused block editor (right panel of the builder) ───────────────────────
 
-export default function EditorPanel({
-  portfolio,
-  activePage,
-  onChangePage,
-  onUpdateBlock,
-  onAddBlock,
-  onRemoveBlock,
-  onReorderBlocks,
-  activeBlockId,
-  onSelectBlock,
-}) {
-  const [addingBlock, setAddingBlock] = useState(false);
-
-  const pageBlocks = portfolio.pages?.[activePage]?.blocks || [];
-  const activeBlock = activeBlockId ? pageBlocks.find((b) => b.id === activeBlockId) : null;
-
-  const PAGES = ['home', 'work', 'about', 'contact'];
-
-  const handleBlockChange = (updatedData) => {
-    if (!activeBlock) return;
-    onUpdateBlock(activeBlock.id, () => updatedData);
-  };
-
-  const EditorComponent = activeBlock ? getEditor(activeBlock.type) : null;
+export default function BlockEditor({ block, onChange, onClose }) {
+  if (!block) return null;
+  const EditorComponent = getEditor(block.type);
 
   return (
-    <div className="ep-root">
-      {/* Page tabs */}
-      <div className="ep-pages">
-        {PAGES.map((pg) => (
-          <button
-            key={pg}
-            className={`ep-page-tab${activePage === pg ? ' active' : ''}`}
-            onClick={() => onChangePage(pg)}
-          >
-            {pg.charAt(0).toUpperCase() + pg.slice(1)}
-          </button>
-        ))}
+    <div className="ep-field-panel" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div className="ep-field-header">
+        <span className="ep-field-icon">{BLOCK_ICONS[block.type]}</span>
+        <strong>{BLOCK_LABELS[block.type] || block.type}</strong>
+        <button className="ep-icon-btn" onClick={onClose} style={{ marginLeft: 'auto' }} title="Close editor">×</button>
       </div>
-
-      {/* Blocks sidebar */}
-      <div className="ep-blocks-panel">
-        <div className="ep-panel-header">
-          <span>Blocks</span>
-          <button className="ep-icon-btn" onClick={() => setAddingBlock(!addingBlock)} title="Add block">+</button>
-        </div>
-
-        {/* Add block picker */}
-        {addingBlock && (
-          <div className="ep-add-picker">
-            <p className="ep-picker-label">Choose a block to add</p>
-            <div className="ep-picker-grid">
-              {Object.values(BLOCK_TYPES).map((type) => (
-                <button
-                  key={type}
-                  className="ep-picker-item"
-                  onClick={() => {
-                    onAddBlock(activePage, type);
-                    setAddingBlock(false);
-                  }}
-                >
-                  <span className="ep-picker-icon">{BLOCK_ICONS[type]}</span>
-                  <span>{BLOCK_LABELS[type]}</span>
-                </button>
-              ))}
-            </div>
+      <div className="ep-field-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+        {EditorComponent ? (
+          <EditorComponent data={block} onChange={onChange} />
+        ) : (
+          <div className="ep-empty-state">
+            <p>This section has no editable fields.</p>
           </div>
         )}
-
-        {/* Block list */}
-        <div className="ep-block-list">
-          {pageBlocks.map((block, idx) => (
-            <div
-              key={block.id}
-              className={`ep-block-item${activeBlockId === block.id ? ' active' : ''}`}
-              onClick={() => onSelectBlock(block.id === activeBlockId ? null : block.id)}
-            >
-              <span className="ep-block-icon">{BLOCK_ICONS[block.type]}</span>
-              <div className="ep-block-item-info">
-                <strong>{BLOCK_LABELS[block.type]}</strong>
-                <span className="ep-block-type-tag">{block.type}</span>
-              </div>
-              <div className="ep-block-item-actions">
-                {idx > 0 && (
-                  <button
-                    className="ep-icon-btn"
-                    title="Move up"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const next = [...pageBlocks];
-                      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
-                      onReorderBlocks(activePage, next);
-                    }}
-                  >↑</button>
-                )}
-                {idx < pageBlocks.length - 1 && (
-                  <button
-                    className="ep-icon-btn"
-                    title="Move down"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const next = [...pageBlocks];
-                      [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
-                      onReorderBlocks(activePage, next);
-                    }}
-                  >↓</button>
-                )}
-                <button
-                  className="ep-icon-btn ep-remove"
-                  title="Remove block"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveBlock(activePage, block.id);
-                    if (activeBlockId === block.id) onSelectBlock(null);
-                  }}
-                >×</button>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
-
-      {/* Block editor */}
-      {activeBlock && EditorComponent && (
-        <div className="ep-field-panel">
-          <div className="ep-field-header">
-            <span className="ep-field-icon">{BLOCK_ICONS[activeBlock.type]}</span>
-            <strong>Edit {BLOCK_LABELS[activeBlock.type]}</strong>
-            <button className="ep-icon-btn" onClick={() => onSelectBlock(null)} style={{ marginLeft: 'auto' }}>×</button>
-          </div>
-          <div className="ep-field-scroll">
-            <EditorComponent data={activeBlock} onChange={handleBlockChange} />
-          </div>
-        </div>
-      )}
-
-      {!activeBlock && !addingBlock && (
-        <div className="ep-empty-state">
-          <p>← Click a block to edit it</p>
-          <p>or click <strong>+</strong> to add one</p>
-        </div>
-      )}
     </div>
   );
 }

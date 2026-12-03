@@ -8,7 +8,7 @@ export default function AuthPage({ onAuthenticated, onCancel, defaultSignup = tr
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setError('');
     if (!email.trim() || !password || (isSignup && !name.trim())) {
@@ -16,10 +16,14 @@ export default function AuthPage({ onAuthenticated, onCancel, defaultSignup = tr
     }
     if (password.length < 6) return setError('Password must be at least 6 characters.');
     setLoading(true);
-    // onAuthenticated returns error string or null
-    const err = onAuthenticated({ isSignup, name, email, password });
+    // onAuthenticated returns error string or null (may be async — cloud auth)
+    try {
+      const err = await onAuthenticated({ isSignup, name, email, password });
+      if (err) setError(err);
+    } catch {
+      setError('Something went wrong. Please try again.');
+    }
     setLoading(false);
-    if (err) setError(err);
   };
 
   const switchMode = () => {
@@ -104,7 +108,11 @@ export default function AuthPage({ onAuthenticated, onCancel, defaultSignup = tr
           </button>
         </p>
         <p className="auth-local-note">
-          Preview mode stores accounts in this browser only.
+          <strong>Local preview sign-in — not secure.</strong> Accounts are kept
+          as plain text in this browser's local storage and never leave your
+          device, so they cannot protect anything. Clearing site data deletes
+          them. Use a throwaway email and password here; real accounts arrive
+          when the server-backed sign-in is enabled.
         </p>
       </section>
     </main>

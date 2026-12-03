@@ -1,15 +1,450 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { templates } from '../data/templates';
+import PortfolioRenderer from '../templates/PortfolioRenderer';
+import { makeDemoPortfolio } from '../data/demoPortfolio';
 
 const CATEGORIES = [
-  { id: 'all', label: 'All Templates', icon: '✦', desc: 'Browse all 18+ handcrafted layouts' },
+  { id: 'all', label: 'All Templates', icon: '✦', desc: 'Browse all 23 handcrafted layouts — every card below is a real, live-rendered demo' },
   { id: 'student', label: 'Students & Freshers', icon: '🎓', desc: 'Coursework, projects, and objective-driven layouts' },
   { id: 'developer', label: 'Software Engineers', icon: '⚡', desc: 'Code-first, CLI terminals, and system architecture grids' },
   { id: 'designer', label: 'Designers & UI/UX', icon: '🎨', desc: 'Visual case studies, bento decks, and asymmetric galleries' },
   { id: 'minimal', label: 'Swiss & Minimalist', icon: '📐', desc: 'Clean typography, catalog indexes, and quiet editorial styles' },
   { id: 'pro', label: 'Pro Bespoke ✦', icon: '✨', desc: 'Animated neon cyberpunk, quantum nebula, and luxury layouts' },
 ];
+
+// ─── Live Preview Constants ───────────────────────────────────────────────────
+
+// Fixed design-space viewport every demo is rendered into, then scaled down.
+const PREVIEW_VIEWPORT = { width: 1280, height: 800 };
+// Fallback scale until the ResizeObserver reports the real container width.
+const PREVIEW_FALLBACK_SCALE = 0.24;
+const DEMO_PAGES = ['home', 'work', 'about', 'contact'];
+
+// ─── Hooks ────────────────────────────────────────────────────────────────────
+
+/**
+ * Lazy-viewport hook: flips to true once the element comes near the viewport
+ * (200px margin) and stays true, so live demos mount exactly once and never
+ * flicker in and out while scrolling the gallery.
+ */
+function useInView(rootMargin = '200px') {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    if (inView) return undefined;
+    const el = ref.current;
+    if (!el) return undefined;
+
+    // Very old browsers / exotic embeds: degrade to always-on.
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inView, rootMargin]);
+
+  return [ref, inView];
+}
+
+/**
+ * Measures a container's width and returns the uniform scale that fits a
+ * fixed design-space width into it (design width ÷ container width).
+ */
+function useFitScale(designWidth) {
+  const ref = useRef(null);
+  const [scale, setScale] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+
+    const update = () => {
+      const width = el.clientWidth;
+      if (width > 0) setScale(width / designWidth);
+    };
+    update();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update);
+      return () => window.removeEventListener('resize', update);
+    }
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [designWidth]);
+
+  return [ref, scale];
+}
+
+// ─── Static Wireframe (pre-mount fallback) ────────────────────────────────────
+
+function TemplateWireframe({ template }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '14px 16px',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: '50%',
+            flexShrink: 0,
+            background: template.accent,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+          }}
+        />
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.2,
+              color: template.ink,
+            }}
+          >
+            {template.name}
+          </div>
+          <div
+            style={{
+              fontSize: 11,
+              opacity: 0.8,
+              marginTop: 2,
+              maxWidth: 190,
+              color: template.muted || template.ink,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {template.tone}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          {DEMO_PAGES.map((p) => (
+            <span
+              key={p}
+              style={{
+                fontSize: 9.5,
+                fontFamily: "'DM Mono', monospace",
+                border: `1px solid ${template.accent}44`,
+                color: template.ink,
+                padding: '2px 8px',
+                borderRadius: 12,
+                background: 'rgba(0,0,0,0.2)',
+              }}
+            >
+              {p}
+            </span>
+          ))}
+        </div>
+        <div
+          style={{
+            marginTop: 12,
+            fontSize: 8.5,
+            fontFamily: "'DM Mono', monospace",
+            letterSpacing: '0.1em',
+            opacity: 0.55,
+            color: template.ink,
+          }}
+        >
+          ⟳ LIVE DEMO LOADS ON SCROLL
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Live Scaled Preview (per card) ───────────────────────────────────────────
+
+function TemplateLivePreview({ template }) {
+  const [containerRef, inView] = useInView('200px');
+  const [fitRef, fitScale] = useFitScale(PREVIEW_VIEWPORT.width);
+
+  // Only clone + mount the real layout once the card is near the viewport.
+  const demoPortfolio = useMemo(
+    () => (inView ? makeDemoPortfolio(template) : null),
+    [inView, template]
+  );
+
+  const scale = fitScale > 0 ? fitScale : PREVIEW_FALLBACK_SCALE;
+
+  return (
+    <div
+      ref={containerRef}
+      style={{
+        position: 'relative',
+        flex: 1,
+        minHeight: 0,
+        marginTop: 12,
+        borderRadius: 12,
+        overflow: 'hidden',
+        border: '1px solid rgba(255,255,255,0.08)',
+        background: template.card || template.bg,
+        aspectRatio: '16 / 10',
+      }}
+    >
+      {demoPortfolio ? (
+        <>
+          <div
+            ref={fitRef}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              opacity: fitScale > 0 ? 1 : 0,
+              transition: 'opacity 0.3s ease',
+            }}
+          >
+            <div
+              style={{
+                width: PREVIEW_VIEWPORT.width,
+                height: PREVIEW_VIEWPORT.height,
+                transform: `scale(${scale})`,
+                transformOrigin: 'top left',
+                pointerEvents: 'none',
+              }}
+            >
+              <PortfolioRenderer portfolio={demoPortfolio} page="home" />
+            </div>
+          </div>
+
+          <span
+            style={{
+              position: 'absolute',
+              right: 8,
+              bottom: 8,
+              zIndex: 3,
+              pointerEvents: 'none',
+              fontSize: 8.5,
+              fontWeight: 700,
+              fontFamily: "'DM Mono', monospace",
+              letterSpacing: '0.1em',
+              padding: '3px 8px',
+              borderRadius: 999,
+              color: '#7AF844',
+              background: 'rgba(0,0,0,0.55)',
+              border: '1px solid rgba(122,248,68,0.35)',
+              backdropFilter: 'blur(4px)',
+            }}
+          >
+            ● LIVE DEMO
+          </span>
+        </>
+      ) : (
+        <TemplateWireframe template={template} />
+      )}
+    </div>
+  );
+}
+
+// ─── Full-Screen Live Demo Browser (modal) ────────────────────────────────────
+
+function TemplateDemoModal({ template, onClose, onUse, onOpenStandalone }) {
+  const [demoPage, setDemoPage] = useState('home');
+
+  const demoPortfolio = useMemo(() => makeDemoPortfolio(template), [template]);
+
+  // Escape closes; body scroll is locked while the demo is open.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="tmpl-demo-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${template.name} live demo`}
+      onClick={onClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        background: 'rgba(4, 8, 6, 0.88)',
+        backdropFilter: 'blur(10px)',
+        display: 'grid',
+        placeItems: 'center',
+        padding: '2.5vh 2.5vw',
+      }}
+    >
+      <motion.div
+        className="tmpl-demo-shell"
+        initial={{ opacity: 0, y: 28, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 28, scale: 0.97 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: 'min(1240px, 95vw)',
+          height: 'min(880px, 95vh)',
+          display: 'flex',
+          flexDirection: 'column',
+          borderRadius: 18,
+          overflow: 'hidden',
+          background: '#0b0e14',
+          border: '1px solid #1e293b',
+          boxShadow: '0 32px 80px rgba(0,0,0,0.85)',
+        }}
+      >
+        {/* ── Browser chrome bar ── */}
+        <header
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            flexWrap: 'wrap',
+            padding: '10px 16px',
+            background: '#0d121f',
+            borderBottom: '1px solid #1e293b',
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <div className="tmpl-mac-dots">
+              <span />
+              <span />
+              <span />
+            </div>
+            <strong
+              style={{
+                fontSize: 14,
+                letterSpacing: '-0.02em',
+                color: '#f1f5f9',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {template.name}
+            </strong>
+            <span
+              className={template.premium ? 'tmpl-badge-pro' : 'tmpl-badge-free'}
+            >
+              {template.premium ? 'PRO ✦' : 'FREE'}
+            </span>
+          </div>
+
+          {/* Page tabs — synced with the demo's own internal nav */}
+          <div
+            style={{
+              display: 'flex',
+              gap: 4,
+              margin: '0 auto',
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid #1e293b',
+              borderRadius: 10,
+              padding: 3,
+            }}
+          >
+            {DEMO_PAGES.map((pg) => {
+              const isActive = demoPage === pg;
+              return (
+                <button
+                  key={pg}
+                  onClick={() => setDemoPage(pg)}
+                  style={{
+                    cursor: 'pointer',
+                    fontSize: 11,
+                    fontWeight: isActive ? 800 : 500,
+                    fontFamily: "'DM Mono', monospace",
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    padding: '5px 14px',
+                    borderRadius: 7,
+                    border: `1px solid ${isActive ? 'rgba(122,248,68,0.4)' : 'transparent'}`,
+                    background: isActive ? 'rgba(122,248,68,0.12)' : 'transparent',
+                    color: isActive ? '#7AF844' : '#94a3b8',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {pg.charAt(0).toUpperCase() + pg.slice(1)}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              className="button button-outline"
+              style={{ fontSize: 12, padding: '7px 12px' }}
+              onClick={onOpenStandalone}
+            >
+              ↗ Standalone
+            </button>
+            <button
+              className="button button-lime"
+              style={{ fontSize: 12, padding: '7px 14px' }}
+              onClick={onUse}
+            >
+              Use this template →
+            </button>
+            <button
+              className="tmpl-modal-close"
+              style={{ position: 'static', width: 28, height: 28 }}
+              aria-label="Close live demo"
+              onClick={onClose}
+            >
+              ✕
+            </button>
+          </div>
+        </header>
+
+        {/* ── Live demo viewport ── */}
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            background: '#070a10',
+          }}
+        >
+          <PortfolioRenderer
+            portfolio={demoPortfolio}
+            page={demoPage}
+            onChangePage={setDemoPage}
+          />
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function TemplatesPage({
   user,
@@ -22,6 +457,8 @@ export default function TemplatesPage({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewModalTemplate, setPreviewModalTemplate] = useState(null);
+
+  const closePreviewModal = useCallback(() => setPreviewModalTemplate(null), []);
 
   // Filter logic
   const filteredTemplates = templates.filter((t) => {
@@ -37,22 +474,26 @@ export default function TemplatesPage({
     if (selectedCategory === 'student') {
       return (
         t.type.toLowerCase().includes('student') ||
-        t.id === 'canvas' ||
-        t.id === 'folio' ||
-        t.id === 'signal' ||
+        t.id === 'split' ||
+        t.id === 'material' ||
+        t.id === 'clay' ||
         t.layoutType === 'split'
       );
     }
     if (selectedCategory === 'developer') {
       return (
         t.type.toLowerCase().includes('dev') ||
-        t.type.toLowerCase().includes('system') ||
+        t.type.toLowerCase().includes('dark') ||
+        t.type.toLowerCase().includes('bento') ||
+        t.type.toLowerCase().includes('cyber') ||
+        t.type.toLowerCase().includes('hud') ||
+        t.type.toLowerCase().includes('ai') ||
         t.layoutType === 'terminal' ||
         t.layoutType === 'bento' ||
-        t.id === 'obsidian' ||
-        t.id === 'noir' ||
-        t.id === 'cyberpunk' ||
-        t.id === 'nordic'
+        t.layoutType === 'dark' ||
+        t.layoutType === 'cyber' ||
+        t.layoutType === 'hud' ||
+        t.layoutType === 'aiui'
       );
     }
     if (selectedCategory === 'designer') {
@@ -60,22 +501,32 @@ export default function TemplatesPage({
         t.type.toLowerCase().includes('design') ||
         t.type.toLowerCase().includes('visual') ||
         t.type.toLowerCase().includes('creator') ||
-        t.id === 'lavender' ||
-        t.id === 'grid' ||
-        t.id === 'orbit' ||
-        t.id === 'frame'
+        t.type.toLowerCase().includes('glass') ||
+        t.type.toLowerCase().includes('aurora') ||
+        t.type.toLowerCase().includes('3d') ||
+        t.type.toLowerCase().includes('liquid') ||
+        t.type.toLowerCase().includes('floating') ||
+        t.layoutType === 'creator' ||
+        t.layoutType === 'glass' ||
+        t.layoutType === 'aurora' ||
+        t.layoutType === 'threeD' ||
+        t.layoutType === 'liquid' ||
+        t.layoutType === 'floating'
       );
     }
     if (selectedCategory === 'minimal') {
       return (
         t.type.toLowerCase().includes('minimal') ||
+        t.type.toLowerCase().includes('swiss') ||
+        t.type.toLowerCase().includes('material') ||
         t.type.toLowerCase().includes('writer') ||
         t.type.toLowerCase().includes('consult') ||
-        t.id === 'mono' ||
-        t.id === 'paper' ||
-        t.id === 'copper' ||
-        t.id === 'swissluxe' ||
-        t.layoutType === 'minimal'
+        t.id === 'minimal' ||
+        t.id === 'swiss' ||
+        t.id === 'material' ||
+        t.layoutType === 'minimal' ||
+        t.layoutType === 'swiss' ||
+        t.layoutType === 'magazine'
       );
     }
     return true;
@@ -106,8 +557,9 @@ export default function TemplatesPage({
             <span className="tmpl-kicker">✦ THE ARCHITECTURAL GALLERY</span>
             <h1>Every template is a complete, distinct engineering website.</h1>
             <p className="tmpl-hero-desc">
-              Not just color tweaks. Each layout has custom multi-page navigation, bespoke typography,
-              micro-interactions, and instant synchronization with your verified 1-page ATS resume.
+              Not just color tweaks. Each card is a real, live-rendered demo of the actual layout —
+              custom multi-page navigation, bespoke typography, micro-interactions, and instant
+              synchronization with your verified 1-page ATS resume.
             </p>
           </motion.div>
 
@@ -216,7 +668,7 @@ export default function TemplatesPage({
                 }}
                 whileHover={{ y: -6, transition: { duration: 0.2 } }}
               >
-                {/* Visual Preview Header */}
+                {/* Live Demo Preview Header */}
                 <div
                   className="tmpl-card-preview"
                   style={{
@@ -242,49 +694,8 @@ export default function TemplatesPage({
                     )}
                   </div>
 
-                  {/* Mock Wireframe Inside Preview */}
-                  <div className="tmpl-wireframe-body">
-                    <div className="tmpl-wire-hero">
-                      <div
-                        className="tmpl-wire-avatar"
-                        style={{ background: template.accent }}
-                      />
-                      <div className="tmpl-wire-lines">
-                        <div
-                          className="tmpl-wire-title"
-                          style={{ color: template.ink }}
-                        >
-                          {template.name}
-                        </div>
-                        <div
-                          className="tmpl-wire-desc"
-                          style={{ color: template.muted || template.ink }}
-                        >
-                          {template.tone}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="tmpl-wire-pills">
-                      {['Home', 'Work', 'About', 'Contact'].map((p) => (
-                        <span
-                          key={p}
-                          style={{
-                            borderColor: template.accent + '44',
-                            color: template.ink,
-                          }}
-                        >
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Accent Glow Circle */}
-                  <div
-                    className="tmpl-preview-glow"
-                    style={{ background: template.accent }}
-                  />
+                  {/* Real, live-rendered template (lazy-mounted near the viewport) */}
+                  <TemplateLivePreview template={template} />
                 </div>
 
                 {/* Card Meta & Actions */}
@@ -307,9 +718,9 @@ export default function TemplatesPage({
                   <div className="tmpl-card-footer">
                     <button
                       className="tmpl-btn-preview"
-                      onClick={() => onPreviewTemplate(template)}
+                      onClick={() => setPreviewModalTemplate(template)}
                     >
-                      👁 Live Preview
+                      👁 Live Demo
                     </button>
                     <button
                       className={`button ${template.premium ? 'button-lime' : 'button-dark'} tmpl-btn-use`}
@@ -325,81 +736,24 @@ export default function TemplatesPage({
         )}
       </section>
 
-      {/* ── Quick Preview Modal ── */}
+      {/* ── Full-Screen Live Demo Browser ── */}
       <AnimatePresence>
         {previewModalTemplate && (
-          <div
-            className="tmpl-modal-overlay"
-            onClick={() => setPreviewModalTemplate(null)}
-          >
-            <motion.div
-              className="tmpl-modal-card"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                className="tmpl-modal-close"
-                onClick={() => setPreviewModalTemplate(null)}
-              >
-                ✕
-              </button>
-              <div
-                className="tmpl-modal-banner"
-                style={{
-                  background: previewModalTemplate.bg,
-                  color: previewModalTemplate.ink,
-                }}
-              >
-                <span className="tmpl-badge-pro" style={{ background: previewModalTemplate.accent, color: '#000' }}>
-                  {previewModalTemplate.premium ? 'PRO ARCHITECTURE' : 'FREE ARCHITECTURE'}
-                </span>
-                <h2>{previewModalTemplate.name}</h2>
-                <p>{previewModalTemplate.tone}</p>
-              </div>
-
-              <div className="tmpl-modal-details">
-                <div className="tmpl-detail-row">
-                  <div>
-                    <strong>Category / Audience:</strong>
-                    <span>{previewModalTemplate.type}</span>
-                  </div>
-                  <div>
-                    <strong>Layout Structure:</strong>
-                    <span>{previewModalTemplate.layoutType.toUpperCase()} Engine (Home, Work, About, Contact)</span>
-                  </div>
-                  <div>
-                    <strong>Font Pair:</strong>
-                    <span>{previewModalTemplate.font.toUpperCase()} Modern Pro</span>
-                  </div>
-                </div>
-
-                <div className="tmpl-modal-actions">
-                  <button
-                    className="button button-outline"
-                    onClick={() => {
-                      const t = previewModalTemplate;
-                      setPreviewModalTemplate(null);
-                      onPreviewTemplate(t);
-                    }}
-                  >
-                    Launch Interactive Demo
-                  </button>
-                  <button
-                    className="button button-lime"
-                    onClick={() => {
-                      const t = previewModalTemplate;
-                      setPreviewModalTemplate(null);
-                      handleAction(t);
-                    }}
-                  >
-                    Select This Template →
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+          <TemplateDemoModal
+            key={`demo-${previewModalTemplate.id}`}
+            template={previewModalTemplate}
+            onClose={closePreviewModal}
+            onUse={() => {
+              const t = previewModalTemplate;
+              setPreviewModalTemplate(null);
+              handleAction(t);
+            }}
+            onOpenStandalone={() => {
+              const t = previewModalTemplate;
+              setPreviewModalTemplate(null);
+              onPreviewTemplate(t);
+            }}
+          />
         )}
       </AnimatePresence>
     </main>

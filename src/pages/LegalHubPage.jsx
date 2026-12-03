@@ -150,7 +150,7 @@ export default function LegalHubPage({ initialTab = 'privacy', onBack, onNavigat
               <ul>
                 <li><strong>Free Explorer (₹0):</strong> 1 live portfolio, 6 classic templates, 4 resume templates.</li>
                 <li><strong>Student & Creator Plus (₹99):</strong> Up to 3 live portfolios, 10 templates, 8 resume formats, AI section writer, zero watermark.</li>
-                <li><strong>Ultimate Pro All-Access (₹199):</strong> Unlimited portfolios & resumes, all 18+ bespoke pro templates, full 1-click AI 4-page generator, Recruiter HUD (⌘K).</li>
+                <li><strong>Ultimate Pro All-Access (₹199):</strong> Unlimited portfolios & resumes, all 23+ bespoke pro templates, full 1-click AI 4-page generator, Recruiter HUD (⌘K).</li>
               </ul>
             </section>
 

@@ -1,282 +1,281 @@
-// Template definitions — each template controls colors, fonts, layout style
+// ═══════════════════════════════════════════════════════════════════════════
+// CAREERFOLIO TEMPLATE GALLERY — 23 distinct multi-page website designs.
+//
+// Every template is a complete website architecture, not a color tweak:
+// `layoutType` selects a bespoke multi-page layout component in
+// `src/templates/`. All layouts consume the same token set (bg, ink, card,
+// accent, muted, border, fonts) so the builder stays template-agnostic.
+// ═══════════════════════════════════════════════════════════════════════════
+
+const F = {
+  dmSans: "'DM Sans', sans-serif",
+  dmMono: "'DM Mono', monospace",
+  fraunces: "'Fraunces', serif",
+  spaceGrotesk: "'Space Grotesk', sans-serif",
+  jetbrains: "'JetBrains Mono', monospace",
+  playfair: "'Playfair Display', serif",
+  inter: "'Inter', sans-serif",
+  roboto: "'Roboto', sans-serif",
+  nunito: "'Nunito', sans-serif",
+  outfit: "'Outfit', sans-serif",
+  sora: "'Sora', sans-serif",
+  archivo: "'Archivo', sans-serif",
+  syne: "'Syne', sans-serif",
+  chakra: "'Chakra Petch', sans-serif",
+  orbitron: "'Orbitron', sans-serif",
+  plexMono: "'IBM Plex Mono', monospace",
+  workSans: "'Work Sans', sans-serif",
+  poppins: "'Poppins', sans-serif",
+};
+
+function colors(t) {
+  return {
+    bg: t.bg, ink: t.ink, card: t.card,
+    accent: t.accent, accentContrast: t.accentContrast || t.bg,
+    border: t.border,
+  };
+}
+
+function fonts(heading, body, mono) {
+  return { heading, body, mono: mono || body };
+}
+
 export const templates = [
+  // ── 1. Glassmorphism — frosted glass over vivid gradient blobs ──────────
   {
-    id: 'obsidian',
-    name: 'Obsidian',
-    type: 'Developer',
-    tone: 'Dark editorial — like your portfolio',
-    accent: '#46f6a5',
-    bg: '#0a0f0d',
-    ink: '#e8f5ee',
-    card: '#111a16',
-    muted: '#6b8f7a',
-    border: '#1e2e26',
-    font: 'mono',
-    layoutType: 'creator',
-    premium: false,
+    id: 'glass', name: 'Prism Glass', type: 'Glassmorphism', tone: 'Frosted, luminous, modern SaaS',
+    layoutType: 'glass', premium: false, font: 'sans',
+    bg: '#0e1220', ink: '#eef1fb', card: 'rgba(255,255,255,0.07)',
+    accent: '#8b7cf8', muted: '#9aa3c0', border: 'rgba(255,255,255,0.16)',
+    colors: colors({ bg: '#0e1220', ink: '#eef1fb', card: '#1a2036', accent: '#8b7cf8', accentContrast: '#0e1220', border: '#2a3150' }),
+    fonts: fonts(F.spaceGrotesk, F.inter, F.jetbrains),
+  },
+
+  // ── 2. Bento Grid — Apple-style modular tile system ─────────────────────
+  {
+    id: 'bento', name: 'Bento Grid', type: 'Bento', tone: 'Modular, precise, Apple-style',
+    layoutType: 'bento', premium: false, font: 'sans',
+    bg: '#0b0d10', ink: '#f2f4f8', card: '#14171d',
+    accent: '#6ee7ff', muted: '#8b93a5', border: '#222834',
+    colors: colors({ bg: '#0b0d10', ink: '#f2f4f8', card: '#14171d', accent: '#6ee7ff', accentContrast: '#0b0d10', border: '#222834' }),
+    fonts: fonts(F.spaceGrotesk, F.dmSans, F.dmMono),
+  },
+
+  // ── 3. Neo-Brutalism — bold borders, hard shadows, loud type ────────────
+  {
+    id: 'brutal', name: 'Neo Brutal', type: 'Brutalist', tone: 'Bold, loud, unforgettable',
+    layoutType: 'brutal', premium: false, font: 'sans',
+    bg: '#ffde59', ink: '#111111', card: '#ffffff',
+    accent: '#ff5d73', muted: '#3d3d3d', border: '#111111',
+    colors: colors({ bg: '#ffde59', ink: '#111111', card: '#ffffff', accent: '#ff5d73', accentContrast: '#ffffff', border: '#111111' }),
+    fonts: fonts(F.archivo, F.archivo, F.archivo),
+  },
+
+  // ── 4. Aurora UI — animated gradient light over deep dark ───────────────
+  {
+    id: 'aurora', name: 'Aurora', type: 'Aurora', tone: 'Ethereal gradient lighting',
+    layoutType: 'aurora', premium: false, font: 'sans',
+    bg: '#05060f', ink: '#e9ecf8', card: 'rgba(255,255,255,0.05)',
+    accent: '#7dfadb', muted: '#8e97b8', border: 'rgba(125,250,219,0.22)',
+    colors: colors({ bg: '#05060f', ink: '#e9ecf8', card: '#101426', accent: '#7dfadb', accentContrast: '#05060f', border: '#1d2440' }),
+    fonts: fonts(F.outfit, F.inter, F.jetbrains),
+  },
+
+  // ── 5. Minimalism — quiet, typographic, space to breathe ────────────────
+  {
+    id: 'minimal', name: 'Quiet Minimal', type: 'Minimalist', tone: 'Clean, calm, corporate-favourite',
+    layoutType: 'minimal', premium: false, font: 'sans',
+    bg: '#fbfbfa', ink: '#17181a', card: '#ffffff',
+    accent: '#17181a', muted: '#71727a', border: '#e6e6e3',
+    colors: colors({ bg: '#fbfbfa', ink: '#17181a', card: '#ffffff', accent: '#17181a', accentContrast: '#ffffff', border: '#e6e6e3' }),
+    fonts: fonts(F.inter, F.inter, F.dmMono),
+  },
+
+  // ── 6. Dark Mode Design — developer-first near-black ────────────────────
+  {
+    id: 'darkmode', name: 'Midnight Dev', type: 'Dark Developer', tone: 'Code-first, focused, dark',
+    layoutType: 'dark', premium: false, font: 'mono',
+    bg: '#0a0c10', ink: '#d7dce6', card: '#11141b',
+    accent: '#4ade80', muted: '#6b7484', border: '#1f2430',
+    colors: colors({ bg: '#0a0c10', ink: '#d7dce6', card: '#11141b', accent: '#4ade80', accentContrast: '#0a0c10', border: '#1f2430' }),
+    fonts: fonts(F.jetbrains, F.inter, F.jetbrains),
+  },
+
+  // ── 7. Material Design — elevation, app bar, FAB ────────────────────────
+  {
+    id: 'material', name: 'Material Pro', type: 'Material Design', tone: 'Professional, elevated, scalable',
+    layoutType: 'material', premium: false, font: 'sans',
+    bg: '#f5f5f7', ink: '#1c1b1f', card: '#ffffff',
+    accent: '#6750a4', muted: '#5f5e66', border: '#e2e1e6',
+    colors: colors({ bg: '#f5f5f7', ink: '#1c1b1f', card: '#ffffff', accent: '#6750a4', accentContrast: '#ffffff', border: '#e2e1e6' }),
+    fonts: fonts(F.roboto, F.roboto, F.roboto),
+  },
+
+  // ── 8. Material You — expressive tonal surfaces, huge radii ─────────────
+  {
+    id: 'materialyou', name: 'Material You', type: 'Material You', tone: 'Expressive, tonal, Android-inspired',
+    layoutType: 'm3', premium: true, font: 'sans',
+    bg: '#e8f0eb', ink: '#191c1a', card: '#d7e5db',
+    accent: '#006c4c', muted: '#404943', border: '#bfccc3',
+    colors: colors({ bg: '#e8f0eb', ink: '#191c1a', card: '#d7e5db', accent: '#006c4c', accentContrast: '#ffffff', border: '#bfccc3' }),
+    fonts: fonts(F.roboto, F.roboto, F.roboto),
+  },
+
+  // ── 9. Claymorphism — puffy pastel 3D clay shapes ───────────────────────
+  {
+    id: 'clay', name: 'Claymorphic', type: 'Claymorphism', tone: 'Soft, playful, creative',
+    layoutType: 'clay', premium: true, font: 'rounded',
+    bg: '#eef2ff', ink: '#2b2d42', card: '#ffffff',
+    accent: '#7c83fd', muted: '#6d7093', border: '#dcdffc',
+    colors: colors({ bg: '#eef2ff', ink: '#2b2d42', card: '#ffffff', accent: '#7c83fd', accentContrast: '#ffffff', border: '#dcdffc' }),
+    fonts: fonts(F.nunito, F.nunito, F.dmMono),
+  },
+
+  // ── 10. Luxury UI — black & gold editorial for premium brands ───────────
+  {
+    id: 'luxury', name: 'Maison Luxe', type: 'Luxury', tone: 'Premium, gold, personal branding',
+    layoutType: 'luxury', premium: true, font: 'serif',
+    bg: '#0c0b09', ink: '#f3ecdd', card: '#161310',
+    accent: '#c9a558', muted: '#8f8471', border: '#2b2620',
+    colors: colors({ bg: '#0c0b09', ink: '#f3ecdd', card: '#161310', accent: '#c9a558', accentContrast: '#0c0b09', border: '#2b2620' }),
+    fonts: fonts(F.playfair, F.workSans, F.plexMono),
+  },
+
+  // ── 11. 3D Design — perspective depth, layered planes ───────────────────
+  {
+    id: 'threedee', name: 'Dimension 3D', type: '3D Design', tone: 'Depth, perspective, impressive',
+    layoutType: 'threeD', premium: true, font: 'sans',
+    bg: '#101018', ink: '#f0f0fa', card: '#191926',
+    accent: '#ff6b6b', muted: '#8f8fa8', border: '#26263a',
+    colors: colors({ bg: '#101018', ink: '#f0f0fa', card: '#191926', accent: '#ff6b6b', accentContrast: '#101018', border: '#26263a' }),
+    fonts: fonts(F.sora, F.sora, F.jetbrains),
+  },
+
+  // ── 12. Floating UI — pill cards hovering over soft gradient ────────────
+  {
+    id: 'floating', name: 'Floating UI', type: 'Floating', tone: 'Weightless, soft, AI-product vibe',
+    layoutType: 'floating', premium: false, font: 'sans',
+    bg: '#f3f5fb', ink: '#1a1d29', card: '#ffffff',
+    accent: '#5b6cff', muted: '#6f7488', border: '#e3e7f4',
+    colors: colors({ bg: '#f3f5fb', ink: '#1a1d29', card: '#ffffff', accent: '#5b6cff', accentContrast: '#ffffff', border: '#e3e7f4' }),
+    fonts: fonts(F.poppins, F.poppins, F.dmMono),
+  },
+
+  // ── 13. Spatial Design — Vision Pro-inspired depth panels ───────────────
+  {
+    id: 'spatial', name: 'Spatial OS', type: 'Spatial Design', tone: 'Futuristic, dimensional, Vision Pro',
+    layoutType: 'spatial', premium: false, font: 'sans',
+    bg: '#000005', ink: '#eef0ff', card: 'rgba(255,255,255,0.08)',
+    accent: '#a8b4ff', muted: '#8288ad', border: 'rgba(168,180,255,0.25)',
+    colors: colors({ bg: '#000005', ink: '#eef0ff', card: '#12142a', accent: '#a8b4ff', accentContrast: '#000005', border: '#20224a' }),
+    fonts: fonts(F.outfit, F.outfit, F.plexMono),
+  },
+
+  // ── 14. Cyberpunk UI — neon on black, glitch energy ─────────────────────
+  {
+    id: 'cyberpunk', name: 'Cyberpunk 2099', type: 'Cyberpunk', tone: 'Neon, glitch, gaming & tech',
+    layoutType: 'cyber', premium: true, font: 'mono',
+    bg: '#060409', ink: '#f2e9ff', card: '#120a1c',
+    accent: '#ff2ec4', muted: '#8a7f9e', border: '#ff2ec4',
+    colors: colors({ bg: '#060409', ink: '#f2e9ff', card: '#120a1c', accent: '#ff2ec4', accentContrast: '#060409', border: '#3a1d4d' }),
+    fonts: fonts(F.chakra, F.chakra, F.orbitron),
+  },
+
+  // ── 15. Futuristic HUD — sci-fi dashboard readouts ──────────────────────
+  {
+    id: 'hud', name: 'HUD Interface', type: 'Futuristic HUD', tone: 'Sci-fi, data-dense, mission control',
+    layoutType: 'hud', premium: true, font: 'mono',
+    bg: '#03110c', ink: '#c9ffe0', card: '#062017',
+    accent: '#ffd23f', muted: '#5f8f78', border: '#124032',
+    colors: colors({ bg: '#03110c', ink: '#c9ffe0', card: '#062017', accent: '#ffd23f', accentContrast: '#03110c', border: '#124032' }),
+    fonts: fonts(F.orbitron, F.plexMono, F.plexMono),
+  },
+
+  // ── 16. Liquid UI — organic morphing blobs, fluid motion ────────────────
+  {
+    id: 'liquid', name: 'Liquid Flow', type: 'Liquid UI', tone: 'Organic, fluid, alive',
+    layoutType: 'liquid', premium: true, font: 'sans',
+    bg: '#0d1b2a', ink: '#eaf4fb', card: '#14283c',
+    accent: '#41ead4', muted: '#7d9bb0', border: '#1e3a52',
+    colors: colors({ bg: '#0d1b2a', ink: '#eaf4fb', card: '#14283c', accent: '#41ead4', accentContrast: '#0d1b2a', border: '#1e3a52' }),
+    fonts: fonts(F.syne, F.dmSans, F.dmMono),
+  },
+
+  // ── 17. Scrollytelling — story chapters as you scroll ───────────────────
+  {
+    id: 'scrolly', name: 'Scrollyteller', type: 'Scrollytelling', tone: 'Story-driven, cinematic, personal',
+    layoutType: 'scrolly', premium: true, font: 'serif',
+    bg: '#101418', ink: '#f4f1ea', card: '#1a2027',
+    accent: '#ff7847', muted: '#8c9299', border: '#272f38',
+    colors: colors({ bg: '#101418', ink: '#f4f1ea', card: '#1a2027', accent: '#ff7847', accentContrast: '#101418', border: '#272f38' }),
+    fonts: fonts(F.fraunces, F.workSans, F.dmMono),
+  },
+
+  // ── 18. Editorial Design — magazine typography for creators ─────────────
+  {
+    id: 'editorial', name: 'Editorial', type: 'Editorial', tone: 'Magazine, writerly, refined',
+    layoutType: 'magazine', premium: false, font: 'serif',
+    bg: '#faf7f2', ink: '#1c1a17', card: '#ffffff',
+    accent: '#c2410c', muted: '#757068', border: '#e5dfd4',
+    colors: colors({ bg: '#faf7f2', ink: '#1c1a17', card: '#ffffff', accent: '#c2410c', accentContrast: '#ffffff', border: '#e5dfd4' }),
+    fonts: fonts(F.playfair, F.workSans, F.dmMono),
+  },
+
+  // ── 19. Swiss Design — strict grid, Helvetica, red accents ──────────────
+  {
+    id: 'swiss', name: 'Swiss International', type: 'Swiss Design', tone: 'Grid, typography, precision',
+    layoutType: 'swiss', premium: true, font: 'sans',
+    bg: '#ffffff', ink: '#0a0a0a', card: '#ffffff',
+    accent: '#e30613', muted: '#616161', border: '#d4d4d4',
+    colors: colors({ bg: '#ffffff', ink: '#0a0a0a', card: '#f4f4f4', accent: '#e30613', accentContrast: '#ffffff', border: '#d4d4d4' }),
+    fonts: fonts(F.archivo, F.inter, F.plexMono),
+  },
+
+  // ── 20. AI Interface — chat-first, assistant-style product look ─────────
+  {
+    id: 'aiui', name: 'AI Copilot', type: 'AI Interface', tone: 'Conversational, assistant-style',
+    layoutType: 'aiui', premium: false, font: 'sans',
+    bg: '#101014', ink: '#ececf1', card: '#1d1d24',
+    accent: '#10d5a2', muted: '#8e8e9c', border: '#2a2a35',
+    colors: colors({ bg: '#101014', ink: '#ececf1', card: '#1d1d24', accent: '#10d5a2', accentContrast: '#101014', border: '#2a2a35' }),
+    fonts: fonts(F.sora, F.inter, F.jetbrains),
+  },
+
+  // ── Bonus architectures (already shipped, kept live) ────────────────────
+  {
+    id: 'terminal', name: 'Terminal', type: 'Developer', tone: 'CLI-first, retro-computing',
+    layoutType: 'terminal', premium: false, font: 'mono',
+    bg: '#0c0f0a', ink: '#c8f5a8', card: '#131810',
+    accent: '#7af844', muted: '#5f7a52', border: '#1e2e18',
+    colors: colors({ bg: '#0c0f0a', ink: '#c8f5a8', card: '#131810', accent: '#7af844', accentContrast: '#0c0f0a', border: '#1e2e18' }),
+    fonts: fonts(F.jetbrains, F.jetbrains, F.jetbrains),
   },
   {
-    id: 'noir',
-    name: 'Noir Studio',
-    type: 'Developer',
-    tone: 'Dark, sharp & editorial',
-    accent: '#d8ff64',
-    bg: '#0e0f0a',
-    ink: '#f0f2e8',
-    card: '#181a14',
-    muted: '#8a8c7e',
-    border: '#252720',
-    font: 'sans',
-    layoutType: 'creator',
-    premium: false,
+    id: 'split', name: 'Split Sidebar', type: 'Student', tone: 'Sidebar-driven, organised, clear',
+    layoutType: 'split', premium: false, font: 'sans',
+    bg: '#f6f4ef', ink: '#20242c', card: '#ffffff',
+    accent: '#2563eb', muted: '#6b7280', border: '#e2ded4',
+    colors: colors({ bg: '#f6f4ef', ink: '#20242c', card: '#ffffff', accent: '#2563eb', accentContrast: '#ffffff', border: '#e2ded4' }),
+    fonts: fonts(F.dmSans, F.dmSans, F.dmMono),
   },
   {
-    id: 'signal',
-    name: 'Signal',
-    type: 'Freelancer',
-    tone: 'Confident & bold editorial',
-    accent: '#ff5e3a',
-    bg: '#fff5f0',
-    ink: '#1d1d1b',
-    card: '#ffffff',
-    muted: '#6b6b69',
-    border: '#ede0d9',
-    font: 'sans',
-    layoutType: 'magazine',
-    premium: false,
-  },
-  {
-    id: 'canvas',
-    name: 'Canvas',
-    type: 'Student',
-    tone: 'Clean & academic sidebar',
-    accent: '#2355e8',
-    bg: '#f7f8fc',
-    ink: '#18213c',
-    card: '#ffffff',
-    muted: '#5b6480',
-    border: '#dde0ed',
-    font: 'sans',
-    layoutType: 'split',
-    premium: false,
-  },
-  {
-    id: 'folio',
-    name: 'Folio',
-    type: 'Student',
-    tone: 'Recruiter-ready sidebar',
-    accent: '#0d806f',
-    bg: '#f4fbf9',
-    ink: '#15322e',
-    card: '#ffffff',
-    muted: '#4a6b64',
-    border: '#c8e8e2',
-    font: 'sans',
-    layoutType: 'split',
-    premium: false,
-  },
-  {
-    id: 'mono',
-    name: 'Mono',
-    type: 'Minimal',
-    tone: 'Swiss catalogue & typography',
-    accent: '#1a1a1a',
-    bg: '#f4f4f2',
-    ink: '#111111',
-    card: '#ffffff',
-    muted: '#6b6b6b',
-    border: '#d4d4d2',
-    font: 'mono',
-    layoutType: 'minimal',
-    premium: false,
-  },
-  {
-    id: 'lavender',
-    name: 'Lavender Pro',
-    type: 'Designer',
-    tone: 'Soft, expressive & glowing',
-    accent: '#6f4bf2',
-    bg: '#f4f1ff',
-    ink: '#201a36',
-    card: '#ffffff',
-    muted: '#6e6780',
-    border: '#ddd6f7',
-    font: 'sans',
-    layoutType: 'creator',
-    premium: true,
-  },
-  {
-    id: 'copper',
-    name: 'Copper Pro',
-    type: 'Consultant',
-    tone: 'Refined, warm & editorial',
-    accent: '#af5e28',
-    bg: '#faf5ed',
-    ink: '#2e211c',
-    card: '#fffdf9',
-    muted: '#7a6356',
-    border: '#e8ddd3',
-    font: 'sans',
-    layoutType: 'minimal',
-    premium: true,
-  },
-  {
-    id: 'grid',
-    name: 'Gridline Pro',
-    type: 'Designer',
-    tone: 'Asymmetric visual case studies',
-    accent: '#ee2d79',
-    bg: '#fdf7fa',
-    ink: '#29131e',
-    card: '#ffffff',
-    muted: '#7a5068',
-    border: '#f0dae7',
-    font: 'sans',
-    layoutType: 'magazine',
-    premium: true,
-  },
-  {
-    id: 'orbit',
-    name: 'Orbit Pro',
-    type: 'Creator',
-    tone: 'Cosmic glow & floating deck',
-    accent: '#7447e8',
-    bg: '#0e0b20',
-    ink: '#ffffff',
-    card: '#171228',
-    muted: '#8b82b0',
-    border: '#251e42',
-    font: 'sans',
-    layoutType: 'creator',
-    premium: true,
-  },
-  {
-    id: 'frame',
-    name: 'Frame Pro',
-    type: 'Visual Artist',
-    tone: 'High-contrast editorial stage',
-    accent: '#ffe244',
-    bg: '#141414',
-    ink: '#ffffff',
-    card: '#1e1e1e',
-    muted: '#888888',
-    border: '#2a2a2a',
-    font: 'sans',
-    layoutType: 'magazine',
-    premium: true,
-  },
-  {
-    id: 'paper',
-    name: 'Paper Pro',
-    type: 'Writer / Thinker',
-    tone: 'Quiet literary serif & index',
-    accent: '#b83f33',
-    bg: '#fffdf8',
-    ink: '#2c2924',
-    card: '#f4efe5',
-    muted: '#7a736a',
-    border: '#e8e0d4',
-    font: 'serif',
-    layoutType: 'minimal',
-    premium: true,
-  },
-  {
-    id: 'bento',
-    name: 'Bento Matrix Pro',
-    type: 'Developer & Creator',
-    tone: 'Linear / Apple style bento-grid with interactive cards & glow',
-    accent: '#38bdf8',
-    bg: '#090d16',
-    ink: '#f1f5f9',
-    card: '#0f172a',
-    muted: '#94a3b8',
-    border: '#1e293b',
-    font: 'sans',
-    layoutType: 'bento',
-    premium: true,
-  },
-  {
-    id: 'terminal',
-    name: 'Hacker CLI Pro',
-    type: 'Developer / Systems',
-    tone: 'Interactive command-line interface with phosphor CRT glow',
-    accent: '#00ff66',
-    bg: '#050a06',
-    ink: '#33ff77',
-    card: '#08140c',
-    muted: '#1e824c',
-    border: '#00ff6633',
-    font: 'mono',
-    layoutType: 'terminal',
-    premium: true,
-  },
-  {
-    id: 'cyberpunk',
-    name: 'Tokyo Cyberpunk Pro',
-    type: 'Systems & Web3',
-    tone: 'Neon electric cyan & magenta on obsidian black with glitch HUD aesthetics',
-    accent: '#00f2fe',
-    bg: '#030712',
-    ink: '#f9fafb',
-    card: '#0b132b',
-    muted: '#9ca3af',
-    border: '#00f2fe33',
-    font: 'mono',
-    layoutType: 'creator',
-    premium: true,
-  },
-  {
-    id: 'nordic',
-    name: 'Nordic Emerald Pro',
-    type: 'Engineers & Architects',
-    tone: 'Deep organic pine forest with vivid emerald accents and crisp glass cards',
-    accent: '#10b981',
-    bg: '#0b1a16',
-    ink: '#ecfdf5',
-    card: '#12241f',
-    muted: '#6ee7b7',
-    border: '#1e3a32',
-    font: 'sans',
-    layoutType: 'bento',
-    premium: true,
-  },
-  {
-    id: 'swissluxe',
-    name: 'Swiss Haute Pro',
-    type: 'Designers & Authors',
-    tone: 'Milk paper with rich charcoal typography and crimson red contrast',
-    accent: '#b91c1c',
-    bg: '#faf9f5',
-    ink: '#0a0a0a',
-    card: '#ffffff',
-    muted: '#525252',
-    border: '#e5e5e0',
-    font: 'serif',
-    layoutType: 'magazine',
-    premium: true,
-  },
-  {
-    id: 'quantum',
-    name: 'Quantum Nebula Pro',
-    type: 'AI & Data Engineers',
-    tone: 'Cosmic violet with aurora glow and floating glassmorphism matrix',
-    accent: '#a855f7',
-    bg: '#0a0618',
-    ink: '#f5f3ff',
-    card: '#130c2e',
-    muted: '#c4b5fd',
-    border: '#a855f733',
-    font: 'sans',
-    layoutType: 'bento',
-    premium: true,
+    id: 'creator', name: 'Creator Showcase', type: 'Creator', tone: 'Visual-first, bold, social',
+    layoutType: 'creator', premium: false, font: 'sans',
+    bg: '#0f0e17', ink: '#fffffe', card: '#1a1927',
+    accent: '#ff8906', muted: '#a7a9be', border: '#2e2c42',
+    colors: colors({ bg: '#0f0e17', ink: '#fffffe', card: '#1a1927', accent: '#ff8906', accentContrast: '#0f0e17', border: '#2e2c42' }),
+    fonts: fonts(F.syne, F.dmSans, F.dmMono),
   },
 ];
 
-export const freeTemplateIds = new Set(
-  templates.filter((t) => !t.premium).map((t) => t.id)
-);
+// Templates usable on the free plan — everything else needs Pro.
+export const freeTemplateIds = new Set(templates.filter((t) => !t.premium).map((t) => t.id));
 
+const byId = new Map(templates.map((t) => [t.id, t]));
+
+/** Resolve a template by id; unknown or missing ids fall back to Bento Grid. */
 export function getTemplate(id) {
-  return templates.find((t) => t.id === id) || templates[0];
+  return byId.get(id) || byId.get('bento');
 }
 
+export const defaultTemplate = getTemplate('bento');

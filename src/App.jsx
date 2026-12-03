@@ -44,7 +44,7 @@ function AppHeader({
           className={mode === 'templates' ? 'active' : ''}
           onClick={() => onNavigate('templates')}
         >
-          Templates <span className="nav-tag-count">18+</span>
+          Templates <span className="nav-tag-count">23+</span>
         </button>
         <button
           className={mode === 'features' ? 'active' : ''}
@@ -176,7 +176,7 @@ function SiteFooter({ onNavigate }) {
             <li><button onClick={() => onNavigate('templates')}>Obsidian Dark</button></li>
             <li><button onClick={() => onNavigate('templates')}>Swiss Luxury Haute</button></li>
             <li><button onClick={() => onNavigate('templates')}>Nordic Emerald Studio</button></li>
-            <li><button onClick={() => onNavigate('templates')} style={{ color: '#38bdf8', fontWeight: 700 }}>Browse All 18+ Layouts →</button></li>
+            <li><button onClick={() => onNavigate('templates')} style={{ color: '#38bdf8', fontWeight: 700 }}>Browse All 23+ Layouts →</button></li>
           </ul>
         </div>
 
@@ -319,7 +319,7 @@ function UpgradeModal({ user, onClose, onChoose, onRequireAuth }) {
             <span>Everything unlocked forever for maximum career leverage.</span>
             <ul>
               <li><strong>Unlimited Live Portfolios & Resumes</strong></li>
-              <li><strong>All 18+ Animated Bespoke Pro Templates</strong></li>
+              <li><strong>All 23+ Animated Bespoke Pro Templates</strong></li>
               <li>⚡ <strong>Full 1-Click AI 4-Page Generator</strong></li>
               <li>⚡ <strong>Recruiter Quick-Scan HUD (⌘K)</strong></li>
               <li><strong>1-Click Instant Multi-Publishing</strong></li>
@@ -631,7 +631,7 @@ function HomePage({
             <div>
               <p className="eyebrow" style={{ color: '#7af844' }}>ARCHITECTURAL TEMPLATE SUITE</p>
               <h2 style={{ color: '#ffffff', fontSize: 'clamp(28px, 4vw, 42px)', margin: '6px 0 10px' }}>
-                18+ Handcrafted Layouts. Zero Cookie-Cutter Sites.
+                23+ Handcrafted Layouts. Zero Cookie-Cutter Sites.
               </h2>
               <p style={{ color: '#94a3b8', fontSize: 15, margin: 0 }}>
                 Every template is a complete, distinct engineering website with bespoke navigation, typography, and micro-interactions.
@@ -643,7 +643,7 @@ function HomePage({
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
             >
-              Explore All 18+ Layouts →
+              Explore All 23+ Layouts →
             </motion.button>
           </motion.div>
 
@@ -863,7 +863,7 @@ function HomePage({
               </div>
               <ul style={{ listStyle: 'none', padding: '18px 0', margin: 0, borderTop: '1px solid #142a12', borderBottom: '1px solid #142a12', display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, color: '#ffffff' }}>
                 <li style={{ display: 'flex', gap: 8 }}><span style={{ color: '#7AF844', fontWeight: 800 }}>✓</span> <strong>Unlimited Live Portfolios & Resumes</strong></li>
-                <li style={{ display: 'flex', gap: 8 }}><span style={{ color: '#7AF844', fontWeight: 800 }}>✓</span> <strong>All 18+ Animated Bespoke Pro Templates</strong></li>
+                <li style={{ display: 'flex', gap: 8 }}><span style={{ color: '#7AF844', fontWeight: 800 }}>✓</span> <strong>All 23+ Animated Bespoke Pro Templates</strong></li>
                 <li style={{ display: 'flex', gap: 8 }}><span style={{ color: '#7AF844', fontWeight: 800 }}>✓</span> ⚡ <strong>Full 1-Click AI 4-Page Generator</strong></li>
                 <li style={{ display: 'flex', gap: 8 }}><span style={{ color: '#7AF844', fontWeight: 800 }}>✓</span> ⚡ <strong>Recruiter Quick-Scan HUD (⌘K)</strong></li>
                 <li style={{ display: 'flex', gap: 8 }}><span style={{ color: '#7AF844', fontWeight: 800 }}>✓</span> <strong>1-Click Instant Multi-Publishing</strong></li>
@@ -1020,10 +1020,10 @@ export default function App() {
   }
 
   // ── Auth Handler ──
-  const handleAuth = useCallback(({ isSignup, name, email, password }) => {
+  const handleAuth = useCallback(async ({ isSignup, name, email, password }) => {
     const result = isSignup
-      ? register(name, email, password)
-      : signin(email, password);
+      ? await register(name, email, password)
+      : await signin(email, password);
     if (result.error) {
       return result.error;
     }
@@ -1097,7 +1097,7 @@ export default function App() {
     if (sample) {
       setActivePortfolioId(sample.id);
       // Temporarily override template for preview
-      update(sample.id, (p) => ({ ...p, template: template.id }));
+      update(sample.id, (p) => ({ ...p, templateId: template.id }));
       setPreviewPage('home');
       setMode('preview');
     }

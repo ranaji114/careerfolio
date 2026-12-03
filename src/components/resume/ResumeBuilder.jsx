@@ -5,9 +5,10 @@ import { computeATSScore, extractPortfolioDataForResume } from '../../utils/resu
 
 export default function ResumeBuilder({
   portfolio,
-  isPro,
+  isPro = false,
+  user = null,
   onUpdatePortfolio,
-  onUpgrade,
+  onUpgrade = () => console.warn('[ResumeBuilder] onUpgrade handler not provided — upgrade flow unavailable.'),
   onBack,
 }) {
   const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'templates' | 'formatting' | 'ats'
@@ -45,8 +46,12 @@ export default function ResumeBuilder({
     }
   };
 
-  // 1-Click Print / PDF
+  // 1-Click Print / PDF (gated: premium template + free plan → upgrade flow)
   const handlePrintPDF = () => {
+    if (!canExport) {
+      handleUpgrade();
+      return;
+    }
     setExporting(true);
     setTimeout(() => {
       window.print();
@@ -55,6 +60,16 @@ export default function ResumeBuilder({
   };
 
   const currentTemplate = RESUME_TEMPLATES.find((t) => t.id === (resumeData.templateId || 'ats-classic')) || RESUME_TEMPLATES[0];
+
+  // ── Plan gating: free users may PREVIEW every template, but premium
+  // templates (and their PDF export) are locked behind the upgrade flow. ──
+  const plan = user?.plan || (isPro ? 'pro' : 'free');
+  const isProUser = plan !== 'free';
+  const canExport = !(currentTemplate.premium && !isProUser);
+
+  const handleUpgrade = () => {
+    onUpgrade?.();
+  };
 
   return (
     <div className="rb-root">
@@ -105,8 +120,8 @@ export default function ResumeBuilder({
           <button className="rb-btn-sync" onClick={handleSyncFromPortfolio} title="Reload projects & skills from portfolio">
             ↻ Sync Portfolio
           </button>
-          <button className="button button-lime rb-btn-export" onClick={handlePrintPDF} disabled={exporting}>
-            {exporting ? 'Preparing...' : '⬇ Export PDF / Print'}
+          <button className="button button-lime rb-btn-export" onClick={handlePrintPDF} disabled={exporting} title={canExport ? 'Export resume as PDF' : 'Premium template — subscribe to unlock PDF export'}>
+            {!canExport ? '🔒 PRO PDF' : exporting ? 'Preparing...' : '⬇ Export PDF / Print'}
           </button>
         </div>
       </header>
@@ -314,13 +329,18 @@ export default function ResumeBuilder({
           {activeTab === 'templates' && (
             <div className="rb-templates-list">
               <div className="rb-sec-intro">
-                <h3>Choose a Resume Architecture</h3>
-                <p>Pick from ATS-compliant single column layouts or executive split formats.</p>
+                <h3>Choose a Resume Architecture ({RESUME_TEMPLATES.length})</h3>
+                <p>
+                  Every card renders a live, scaled preview with your real resume data.
+                  {isProUser
+                    ? ' All premium architectures are unlocked on your plan.'
+                    : ' Premium designs are free to preview — subscribe to apply them.'}
+                </p>
               </div>
 
               <div className="rb-tmpl-grid">
                 {RESUME_TEMPLATES.map((tmpl) => {
-                  const isLocked = tmpl.premium && !isPro;
+                  const isLocked = tmpl.premium && !isProUser;
                   const isSelected = resumeData.templateId === tmpl.id;
 
                   return (
@@ -329,7 +349,7 @@ export default function ResumeBuilder({
                       className={`rb-tmpl-card${isSelected ? ' selected' : ''}${isLocked ? ' locked' : ''}`}
                       onClick={() => {
                         if (isLocked) {
-                          onUpgrade?.();
+                          handleUpgrade();
                           return;
                         }
                         handleUpdateResume({ templateId: tmpl.id });
@@ -341,9 +361,144 @@ export default function ResumeBuilder({
                         </span>
                         <span className="rb-tmpl-type">{tmpl.type}</span>
                       </div>
+
+                      {/* Live scaled preview — full template rendered with the user's real resume data */}
+                      <div
+                        style={{
+                          position: 'relative',
+                          height: 292,
+                          overflow: 'hidden',
+                          borderRadius: 6,
+                          border: '1px solid #dcded5',
+                          background: '#eef0f6',
+                          marginBottom: 10,
+                          display: 'flex',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: 794,
+                            flexShrink: 0,
+                            transform: 'scale(0.26)',
+                            transformOrigin: 'top center',
+                            pointerEvents: 'none',
+                          }}
+                        >
+                          <ResumeRenderer
+                            data={resumeData}
+                            templateId={tmpl.id}
+                            isPro={isProUser}
+                            formatting={resumeData.formatting}
+                          />
+                        </div>
+
+                        <span
+                          style={{
+                            position: 'absolute',
+                            top: 6,
+                            left: 6,
+                            fontSize: 9,
+                            fontWeight: 800,
+                            letterSpacing: '0.08em',
+                            textTransform: 'uppercase',
+                            padding: '2px 7px',
+                            borderRadius: 4,
+                            background: '#0f172a',
+                            color: '#e2e8f0',
+                          }}
+                        >
+                          Live Preview
+                        </span>
+
+                        {isLocked && (
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: 6,
+                              right: 6,
+                              fontSize: 9,
+                              fontWeight: 800,
+                              letterSpacing: '0.08em',
+                              textTransform: 'uppercase',
+                              padding: '2px 7px',
+                              borderRadius: 4,
+                              background: '#b45309',
+                              color: '#fef3c7',
+                            }}
+                          >
+                            🔒 Pro
+                          </span>
+                        )}
+                      </div>
+
                       <h4>{tmpl.name}</h4>
                       <p>{tmpl.tagline}</p>
-                      {isLocked && <div className="rb-lock-overlay"><span>🔒 Unlock with Pro ✦</span></div>}
+
+                      {isLocked ? (
+                        /* PRO overlay on the card — preview stays visible, actions are locked */
+                        <div
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            borderRadius: 8,
+                            background:
+                              'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.45) 38%, rgba(255,251,235,0.95) 70%)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            padding: 14,
+                            gap: 7,
+                            cursor: 'pointer',
+                            textAlign: 'center',
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleUpgrade();
+                          }}
+                        >
+                          <strong style={{ fontSize: 13.5, color: '#b45309' }}>
+                            PRO — Subscribe to unlock
+                          </strong>
+                          <span style={{ fontSize: 11, color: '#78716c', lineHeight: 1.4 }}>
+                            Preview is free. Subscribe to apply this template &amp; export PDF.
+                          </span>
+                          <button
+                            type="button"
+                            className="button button-lime"
+                            style={{ padding: '7px 18px', fontSize: 12 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleUpgrade();
+                            }}
+                          >
+                            Subscribe ✦
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          style={{
+                            marginTop: 10,
+                            width: '100%',
+                            padding: '8px 0',
+                            background: isSelected ? '#142404' : '#6f4bf2',
+                            color: isSelected ? '#d4f844' : '#ffffff',
+                            border: 'none',
+                            borderRadius: 6,
+                            fontWeight: 700,
+                            fontSize: 12,
+                            cursor: 'pointer',
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleUpdateResume({ templateId: tmpl.id });
+                          }}
+                        >
+                          {isSelected ? '✓ In Use — Current Template' : 'Use this template'}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -846,6 +1001,24 @@ export default function ResumeBuilder({
               📄 Live A4 Document Preview · High-definition ATS rendering
             </span>
             <div className="rb-preview-actions">
+              {!canExport && (
+                <span
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    color: '#b45309',
+                    background: '#fef3c7',
+                    border: '1px solid #fcd34d',
+                    padding: '3px 10px',
+                    borderRadius: 999,
+                    cursor: 'pointer',
+                  }}
+                  onClick={handleUpgrade}
+                  title="Premium template — subscribe to unlock PDF export"
+                >
+                  🔒 Preview only — Subscribe to export PDF
+                </span>
+              )}
               <span className="rb-scale-note">Auto-scales to page</span>
             </div>
           </div>
@@ -894,6 +1067,7 @@ export default function ResumeBuilder({
                 </strong>
                 <span style={{ color: '#94a3b8', fontSize: 11 }}>
                   Strict A4 (210mm × 297mm) bounds. Guaranteed single-page print without spillover.
+                  {!canExport && ' · Preview only on the free plan — subscribe to export.'}
                 </span>
               </div>
             </div>
@@ -932,13 +1106,18 @@ export default function ResumeBuilder({
                 className="button button-lime"
                 style={{ padding: '6px 14px', fontSize: 12 }}
                 onClick={() => {
+                  if (!canExport) {
+                    handleUpgrade();
+                    return;
+                  }
                   setShowFullscreenPreview(false);
                   setTimeout(() => {
                     window.print();
                   }, 200);
                 }}
+                title={canExport ? 'Print / save as PDF' : 'Premium template — subscribe to unlock PDF export'}
               >
-                ⬇ Print / Export PDF
+                {!canExport ? '🔒 PRO — Subscribe to unlock' : '⬇ Print / Export PDF'}
               </button>
 
               <button

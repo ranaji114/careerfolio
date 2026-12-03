@@ -19,4 +19,4 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
-*.local
+*.local.wrangler/

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BLOCK_TYPES } from '../../data/defaultPortfolio';
 
-export default function RecruiterHUD({ portfolio, isPro, onOpenResume, onClose }) {
+export default function RecruiterHUD({ portfolio, isPro, onClose }) {
   const [cliInput, setCliInput] = useState('');
   const [cliLogs, setCliLogs] = useState([
     'Type "help" to see available developer commands.',
@@ -32,7 +32,7 @@ export default function RecruiterHUD({ portfolio, isPro, onOpenResume, onClose }
     let res = '';
     switch (cmd) {
       case 'help':
-        res = 'Available commands: whoami, skills, projects, contact, resume, clear';
+        res = 'Available commands: whoami, skills, projects, contact, clear';
         break;
       case 'whoami':
         res = `${name} — ${role} based in ${location}`;
@@ -45,10 +45,6 @@ export default function RecruiterHUD({ portfolio, isPro, onOpenResume, onClose }
         break;
       case 'contact':
         res = `Email: ${hero.email || contactBlock.email || 'developer@example.com'}`;
-        break;
-      case 'resume':
-        res = 'Opening live ATS resume view...';
-        onOpenResume?.();
         break;
       case 'clear':
         setCliLogs([]);
@@ -89,17 +85,8 @@ export default function RecruiterHUD({ portfolio, isPro, onOpenResume, onClose }
               </div>
 
               <div className="hud-actions-row">
-                <button
-                  className="button button-lime hud-action-btn"
-                  onClick={() => {
-                    onClose();
-                    onOpenResume?.();
-                  }}
-                >
-                  📄 View ATS Resume →
-                </button>
                 {hero.email && (
-                  <a href={`mailto:${hero.email}`} className="button button-outline hud-action-btn">
+                  <a href={`mailto:${hero.email}`} className="button button-lime hud-action-btn" style={{ textDecoration: 'none' }}>
                     ✉ Email Candidate
                   </a>
                 )}
@@ -159,7 +146,7 @@ export default function RecruiterHUD({ portfolio, isPro, onOpenResume, onClose }
                     type="text"
                     value={cliInput}
                     onChange={(e) => setCliInput(e.target.value)}
-                    placeholder="type 'skills', 'projects', 'resume'..."
+                    placeholder="type 'skills', 'projects', 'contact'..."
                     autoFocus
                   />
                 </form>

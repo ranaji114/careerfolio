@@ -1,0 +1,285 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `TESTIMONIALS`, `CONTACT_FORM`, and `BLOG` to `BLOCK_TYPES` in `src/data/defaultPortfolio.js`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717975363
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717993372
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791718025136
+      }
+    ],
+    "1.2 Write property test for new block schemas (Property 3)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717975527
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791718031670
+      }
+    ],
+    "2.1 Implement `TestimonialsEditor` component and wire it into `getEditor` and `BLOCK_LABELS`/`BLOCK_ICONS` maps": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717975696
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791718037516
+      }
+    ],
+    "2.2 Write property test for testimonials item list CRUD invariant (Property 4)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717975884
+      }
+    ],
+    "3.1 Implement `ContactFormEditor` component and wire it into `getEditor`, `BLOCK_LABELS`, and `BLOCK_ICONS`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976043
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791718043260
+      }
+    ],
+    "4.1 Implement `BlogEditor` component and wire it into `getEditor`, `BLOCK_LABELS`, and `BLOCK_ICONS`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976142
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791718049276
+      }
+    ],
+    "4.2 Write property test for blog entries CRUD invariant (Property 4)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976378
+      }
+    ],
+    "5. Checkpoint — verify block editor round-trip": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976602
+      }
+    ],
+    "6.1 Implement `TestimonialsBlock` component and register it in `renderBlock`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976720
+      }
+    ],
+    "6.2 Write property test for testimonials renderer (Property 5)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976845
+      }
+    ],
+    "7.1 Implement `ContactFormBlock` component and register it in `renderBlock`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717976988
+      }
+    ],
+    "7.2 Write property test for contact form missing-field rejection (Property 6)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717977251
+      }
+    ],
+    "7.3 Write property test for contact form submission round-trip (Property 7)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717977401
+      }
+    ],
+    "8.1 Implement `BlogBlock` component and register it in `renderBlock`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717977520
+      }
+    ],
+    "8.2 Write property test for blog image conditional rendering (Property 12)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717977636
+      }
+    ],
+    "9.1 Write `analytics.js` with `incrementViewCount` and `getViewCount` helpers": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717977744
+      },
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791718055159
+      }
+    ],
+    "9.2 Write property test for view count increment (Property 8)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717977888
+      }
+    ],
+    "9.3 Call `incrementViewCount(portfolio.id)` in `StandaloneWebsite.jsx` on mount": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717978110
+      }
+    ],
+    "10.1 Import `getViewCount` and display view count on each dashboard card": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717978313
+      }
+    ],
+    "10.2 Add `copiedId` state and `handleCopyLink` function; render \"Copy link\" button in card-actions": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717978473
+      }
+    ],
+    "11.1 Implement `computeCompletionScore` pure function and render the progress bar in each dashboard card": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717978620
+      }
+    ],
+    "11.2 Write property test for completion score bounds and monotonicity (Property 9)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717978744
+      }
+    ],
+    "12. Checkpoint — verify dashboard enhancements": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717978891
+      }
+    ],
+    "13.1 Add `previewTheme` state and theme toggle buttons to the Preview Toolbar": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979013
+      }
+    ],
+    "13.2 Write property test for preview theme localStorage isolation (Property 11)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979153
+      }
+    ],
+    "13.3 Add `pdfMode` state and \"Export PDF\" button wired to `window.print()`": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979299
+      }
+    ],
+    "14.1 Add `[data-preview-theme]` scoped CSS rules and `@media print` block": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979487
+      }
+    ],
+    "15.1 Implement `LinkedInImportModal` component with URL input, import attempt, CORS error handling, and disclaimer": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979651
+      }
+    ],
+    "16.1 Add LinkedIn Import button to the topbar, open/close state, and `handleLinkedInImport` callback": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979797
+      }
+    ],
+    "16.2 Write property test for LinkedIn import skill merge (Property 10)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717979936
+      }
+    ],
+    "17.1 Implement `OnboardingQuizModal` with four persona options, confirm, and skip/dismiss": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717980091
+      }
+    ],
+    "17.2 Write property test for persona pre-fill mapping (Property 1)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717980206
+      }
+    ],
+    "18.1 Add onboarding quiz check to `handleCreatePortfolio` and integrate the modal into the render tree": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717980326
+      }
+    ],
+    "18.2 Write property test for onboarding flag persistence (Property 2)": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717980495
+      }
+    ],
+    "19. Final checkpoint — end-to-end smoke test": [
+      {
+        "executionId": "8fa307f4-6cb9-4e7a-806a-d357cbbe28f4",
+        "chatSessionId": "sess_e7b8e9d9-a877-4e47-9133-9ee554d07243",
+        "timestamp": 1791717980591
+      }
+    ]
+  }
+}

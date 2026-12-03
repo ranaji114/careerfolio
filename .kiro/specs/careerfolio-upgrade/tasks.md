@@ -9,11 +9,11 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
 ## Tasks
 
 - [ ] 1. Extend `BLOCK_TYPES` and `createBlock` defaults for three new block types
-  - [ ] 1.1 Add `TESTIMONIALS`, `CONTACT_FORM`, and `BLOG` to `BLOCK_TYPES` in `src/data/defaultPortfolio.js`
+  - [x] 1.1 Add `TESTIMONIALS`, `CONTACT_FORM`, and `BLOG` to `BLOCK_TYPES` in `src/data/defaultPortfolio.js`
     - Add the three new string constants to the `BLOCK_TYPES` export object
     - Add their default data shapes to the `defaults` map inside `createBlock`: `testimonials` → `{ heading, items: [] }`, `contact_form` → `{ heading, buttonLabel: 'Send message' }`, `blog` → `{ heading, entries: [] }`
     - _Requirements: 2.2, 3.2, 10.2_
-  - [ ]* 1.2 Write property test for new block schemas (Property 3)
+  - [ ] 1.2 Write property test for new block schemas (Property 3)
     - **Property 3: New block schemas satisfy required fields**
     - For each of `testimonials`, `contact_form`, `blog`: call `createBlock(type)` with arbitrary overrides and assert the returned object always contains all required fields with correct types
     - **Validates: Requirements 2.2, 3.2, 10.2**
@@ -23,7 +23,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Write `TestimonialsEditor({ data, onChange })` using the existing `Input`/`Textarea` primitives and the item-add/remove pattern from `TimelineEditor`
     - Add `[BLOCK_TYPES.TESTIMONIALS]` entries to `BLOCK_LABELS` (`'Testimonials'`), `BLOCK_ICONS` (`'❝'`), and the `getEditor` map
     - _Requirements: 2.1, 2.3, 2.4_
-  - [ ]* 2.2 Write property test for testimonials item list CRUD invariant (Property 4)
+  - [ ] 2.2 Write property test for testimonials item list CRUD invariant (Property 4)
     - **Property 4: Item list CRUD invariant (testimonials)**
     - For any `items` array of length N, adding one item produces length N+1; removing item at index i produces length N-1 with all original items except index i
     - **Validates: Requirements 2.4**
@@ -39,7 +39,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Write `BlogEditor({ data, onChange })` with `heading` field and per-entry fields (`title`, `body` textarea, `imageUrl`) plus add/remove item pattern
     - Add `[BLOCK_TYPES.BLOG]` entries to `BLOCK_LABELS` (`'Blog / Case Study'`), `BLOCK_ICONS` (`'◧'`), and `getEditor`
     - _Requirements: 10.1, 10.3, 10.4_
-  - [ ]* 4.2 Write property test for blog entries CRUD invariant (Property 4)
+  - [ ] 4.2 Write property test for blog entries CRUD invariant (Property 4)
     - **Property 4: Item list CRUD invariant (blog entries)**
     - For any `entries` array of length N, adding one entry produces length N+1; removing entry at index i produces length N-1 with all original entries except index i
     - **Validates: Requirements 10.4**
@@ -52,7 +52,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Write `TestimonialsBlock({ data, t, editMode, onEdit })` rendering each item as a `<blockquote>` styled with `t.card`, `t.border`, `t.ink`, `t.muted`, `t.accent`
     - Add `case BLOCK_TYPES.TESTIMONIALS` to the `renderBlock` switch
     - _Requirements: 2.5_
-  - [ ]* 6.2 Write property test for testimonials renderer (Property 5)
+  - [ ] 6.2 Write property test for testimonials renderer (Property 5)
     - **Property 5: Testimonials block renders all items using template tokens**
     - For any non-empty `items` array, assert output contains each item's `quote`, `author`, and `role`; colors use `t.ink` and `t.muted`
     - **Validates: Requirements 2.5**
@@ -63,11 +63,11 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Inject `portfolioId` from `portfolio.id` into the block data inside the `blocks.map` loop in `PortfolioRenderer` (add enrichment step before calling `renderBlock`)
     - Add `case BLOCK_TYPES.CONTACT_FORM` to `renderBlock`
     - _Requirements: 3.3, 3.4, 3.5, 3.6_
-  - [ ]* 7.2 Write property test for contact form missing-field rejection (Property 6)
+  - [ ] 7.2 Write property test for contact form missing-field rejection (Property 6)
     - **Property 6: Contact form rejects any submission with a missing field**
     - For any form state where at least one of `{name, email, message}` is empty or whitespace-only, `handleSubmit` must NOT write to `cf-contact-submissions` and must set a non-empty error message
     - **Validates: Requirements 3.5**
-  - [ ]* 7.3 Write property test for contact form submission round-trip (Property 7)
+  - [ ] 7.3 Write property test for contact form submission round-trip (Property 7)
     - **Property 7: Contact form submission round-trip**
     - For any valid `{name, email, message}` triple (all non-empty), after `handleSubmit` with `portfolioId = P`, `cf-contact-submissions` must contain a matching entry
     - **Validates: Requirements 3.4**
@@ -77,7 +77,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Write `BlogBlock({ data, t, editMode, onEdit })` rendering each entry as an `<article>` with conditional `<img>` (only when `imageUrl` is non-empty) and an `onError` handler that hides the image on load failure
     - Add `case BLOCK_TYPES.BLOG` to `renderBlock`
     - _Requirements: 10.5, 10.6_
-  - [ ]* 8.2 Write property test for blog image conditional rendering (Property 12)
+  - [ ] 8.2 Write property test for blog image conditional rendering (Property 12)
     - **Property 12: Blog entry image is rendered if and only if imageUrl is non-empty**
     - For any blog entry: `<img>` is present iff `imageUrl` is a non-empty string; absent, null, or empty string produces no `<img>` for that entry
     - **Validates: Requirements 10.5, 10.6**
@@ -86,7 +86,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
   - [ ] 9.1 Write `analytics.js` with `incrementViewCount` and `getViewCount` helpers
     - Both functions read/write the `cf-analytics` JSON object in `localStorage`, wrapped in `try/catch`
     - _Requirements: 4.2_
-  - [ ]* 9.2 Write property test for view count increment (Property 8)
+  - [ ] 9.2 Write property test for view count increment (Property 8)
     - **Property 8: View count increments exactly once per mount**
     - For any portfolio ID and initial count N, calling `incrementViewCount(id)` once produces `getViewCount(id) === N + 1`; after M calls total, count equals M (starting from 0)
     - **Validates: Requirements 4.1, 4.5**
@@ -113,7 +113,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Render `<div className="dashboard-completion-bar">` containing the track + fill div (width = `${score}%`) and a label showing `'Profile complete ✓'` at 100% or `'${score}% complete'` otherwise
     - Style track/fill with template color tokens (`t.accent`, `t.border`)
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
-  - [ ]* 11.2 Write property test for completion score bounds and monotonicity (Property 9)
+  - [ ] 11.2 Write property test for completion score bounds and monotonicity (Property 9)
     - **Property 9: Completion score is bounded and monotone**
     - For any portfolio, `computeCompletionScore` returns an integer in `[0, 100]`; populating one additional field from the scoring set never decreases the score
     - **Validates: Requirements 6.2, 6.3**
@@ -127,7 +127,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Add `data-preview-theme={previewTheme}` to the `.bv2-preview-scroll` wrapper div
     - Add two toggle buttons (`☀ Light` / `☾ Dark`) inside the `bv2-preview-tabs` area with `className="bv2-theme-toggle"`
     - _Requirements: 8.1, 8.2, 8.3, 8.6_
-  - [ ]* 13.2 Write property test for preview theme localStorage isolation (Property 11)
+  - [ ] 13.2 Write property test for preview theme localStorage isolation (Property 11)
     - **Property 11: Preview theme is never written to localStorage**
     - For any sequence of light/dark toggle actions in `BuilderPage`, no key matching `/preview.theme/i` should appear in localStorage after any toggle
     - **Validates: Requirements 8.6**
@@ -160,7 +160,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Write `handleLinkedInImport(extracted)` that calls `onUpdate` to merge `extracted.name`/`extracted.role` into the Hero block and append a `'LinkedIn Skills'` category to the Skills block (without overwriting existing categories)
     - Render `<LinkedInImportModal>` conditionally when `showLinkedInModal` is true, pass `onImport={handleLinkedInImport}` and `onClose={() => setShowLinkedInModal(false)}`
     - _Requirements: 7.1, 7.4_
-  - [ ]* 16.2 Write property test for LinkedIn import skill merge (Property 10)
+  - [ ] 16.2 Write property test for LinkedIn import skill merge (Property 10)
     - **Property 10: LinkedIn import preserves existing skill categories**
     - For any Skills block with K existing categories and any extracted skills list, `handleLinkedInImport` results in ≥ K categories; if skills is non-empty, exactly K+1 categories with the last labeled `"LinkedIn Skills"`
     - **Validates: Requirements 7.4**
@@ -175,7 +175,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - "Get started" button calls `onConfirm(selectedPersona)` — disabled if no persona selected
     - "Skip for now" link calls `onConfirm(null)`
     - _Requirements: 1.2, 1.3, 1.6_
-  - [ ]* 17.2 Write property test for persona pre-fill mapping (Property 1)
+  - [ ] 17.2 Write property test for persona pre-fill mapping (Property 1)
     - **Property 1: Persona pre-fill matches mapping table**
     - For each persona in `{Student, Freelancer, Developer, Creator}`, `applyPersonaDefaults(persona, emptyPortfolio())` must produce exactly the `templateId` and home-page block types defined in the mapping table — no extra or missing block types
     - **Validates: Requirements 1.3**
@@ -187,7 +187,7 @@ Ten incremental upgrades to the existing React + Vite Careerfolio project. All p
     - Write `handleOnboardingConfirm(persona)`: call `create()`, apply `applyPersonaDefaults` via `update(id, ...)` when persona is non-null, write `cf-onboarding-done-${user.id}` to localStorage, set `showOnboardingQuiz(false)`, navigate to builder
     - Render `<OnboardingQuizModal onConfirm={handleOnboardingConfirm} />` when `showOnboardingQuiz` is true
     - _Requirements: 1.1, 1.4, 1.5_
-  - [ ]* 18.2 Write property test for onboarding flag persistence (Property 2)
+  - [ ] 18.2 Write property test for onboarding flag persistence (Property 2)
     - **Property 2: Onboarding flag written for any userId**
     - For any user ID string, after `handleOnboardingConfirm` is called (with any persona or null), `readLocal('cf-onboarding-done-{userId}', false)` must return `true`
     - **Validates: Requirements 1.4**

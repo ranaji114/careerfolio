@@ -7,6 +7,50 @@ import SplitSidebarLayout from './SplitSidebarLayout';
 import MagazineLayout from './MagazineLayout';
 import MinimalEditorialLayout from './MinimalEditorialLayout';
 import CreatorShowcaseLayout from './CreatorShowcaseLayout';
+import GlassLayout from './GlassLayout';
+import BrutalLayout from './BrutalLayout';
+import AuroraLayout from './AuroraLayout';
+import DarkLayout from './DarkLayout';
+import MaterialLayout from './MaterialLayout';
+import M3Layout from './M3Layout';
+import ClayLayout from './ClayLayout';
+import LuxuryLayout from './LuxuryLayout';
+import ThreeDLayout from './ThreeDLayout';
+import FloatingLayout from './FloatingLayout';
+import SpatialLayout from './SpatialLayout';
+import CyberLayout from './CyberLayout';
+import HudLayout from './HudLayout';
+import LiquidLayout from './LiquidLayout';
+import ScrollyLayout from './ScrollyLayout';
+import SwissLayout from './SwissLayout';
+import AiUILayout from './AiUILayout';
+
+// templateId (layoutType) → bespoke multi-page layout component
+const LAYOUT_REGISTRY = {
+  bento: BentoPortfolioLayout,
+  terminal: TerminalPortfolioLayout,
+  split: SplitSidebarLayout,
+  magazine: MagazineLayout,
+  minimal: MinimalEditorialLayout,
+  creator: CreatorShowcaseLayout,
+  glass: GlassLayout,
+  brutal: BrutalLayout,
+  aurora: AuroraLayout,
+  dark: DarkLayout,
+  material: MaterialLayout,
+  m3: M3Layout,
+  clay: ClayLayout,
+  luxury: LuxuryLayout,
+  threeD: ThreeDLayout,
+  floating: FloatingLayout,
+  spatial: SpatialLayout,
+  cyber: CyberLayout,
+  hud: HudLayout,
+  liquid: LiquidLayout,
+  scrolly: ScrollyLayout,
+  swiss: SwissLayout,
+  aiui: AiUILayout,
+};
 
 // ─── Block Renderers ──────────────────────────────────────────────────────────
 
@@ -730,85 +774,11 @@ export default function PortfolioRenderer({
 }) {
   const t = getTemplate(portfolio.templateId);
 
-  // Dispatch to custom Layout Architectures if selected
-  if (!compact && t.layoutType === 'bento') {
+  // Dispatch to the bespoke multi-page layout architecture for this template.
+  const CustomLayout = LAYOUT_REGISTRY[t.layoutType];
+  if (!compact && CustomLayout) {
     return (
-      <BentoPortfolioLayout
-        portfolio={portfolio}
-        page={page}
-        t={t}
-        editMode={editMode}
-        onEditBlock={onEditBlock}
-        onChangePage={onChangePage}
-        isPro={isPro}
-        onOpenRecruiterHUD={onOpenRecruiterHUD}
-      />
-    );
-  }
-
-  if (!compact && t.layoutType === 'terminal') {
-    return (
-      <TerminalPortfolioLayout
-        portfolio={portfolio}
-        page={page}
-        t={t}
-        editMode={editMode}
-        onEditBlock={onEditBlock}
-        onChangePage={onChangePage}
-        isPro={isPro}
-        onOpenRecruiterHUD={onOpenRecruiterHUD}
-      />
-    );
-  }
-
-  if (!compact && t.layoutType === 'split') {
-    return (
-      <SplitSidebarLayout
-        portfolio={portfolio}
-        page={page}
-        t={t}
-        editMode={editMode}
-        onEditBlock={onEditBlock}
-        onChangePage={onChangePage}
-        isPro={isPro}
-        onOpenRecruiterHUD={onOpenRecruiterHUD}
-      />
-    );
-  }
-
-  if (!compact && t.layoutType === 'magazine') {
-    return (
-      <MagazineLayout
-        portfolio={portfolio}
-        page={page}
-        t={t}
-        editMode={editMode}
-        onEditBlock={onEditBlock}
-        onChangePage={onChangePage}
-        isPro={isPro}
-        onOpenRecruiterHUD={onOpenRecruiterHUD}
-      />
-    );
-  }
-
-  if (!compact && t.layoutType === 'minimal') {
-    return (
-      <MinimalEditorialLayout
-        portfolio={portfolio}
-        page={page}
-        t={t}
-        editMode={editMode}
-        onEditBlock={onEditBlock}
-        onChangePage={onChangePage}
-        isPro={isPro}
-        onOpenRecruiterHUD={onOpenRecruiterHUD}
-      />
-    );
-  }
-
-  if (!compact && t.layoutType === 'creator') {
-    return (
-      <CreatorShowcaseLayout
+      <CustomLayout
         portfolio={portfolio}
         page={page}
         t={t}

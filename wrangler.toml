@@ -1,0 +1,15 @@
+# Cloudflare Pages configuration.
+# Deploy: npx wrangler pages deploy dist
+# Before first deploy:
+#   1. npx wrangler d1 create careerfolio           → copy the database_id below
+#   2. npx wrangler d1 execute careerfolio --file=./db/schema.sql --remote
+#   3. npx wrangler pages secret put AUTH_SECRET    → paste a long random string
+
+name = "careerfolio"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "careerfolio"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

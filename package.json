@@ -20,6 +20,10 @@
     "react-contenteditable": "^3.3.7",
     "react-dom": "latest",
     "react-router-dom": "^7.18.4",
+    "three": "^0.187.0",
     "vite": "latest"
+  },
+  "devDependencies": {
+    "vitest": "^2.0.0"
   }
 }

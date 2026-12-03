@@ -65,58 +65,125 @@ export function reorderSections(pageData, fromIndex, toIndex) {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+export function isValidSlug(slug) {
+  return typeof slug === 'string' && SLUG_PATTERN.test(slug);
+}
+
+export { SLUG_PATTERN };
+
 /**
- * Validates a portfolio for publishing.
- * Checks all preconditions defined in the design document and returns a
- * structured result so callers can display field-level errors.
+ * The user-visible name for a portfolio.
  *
- * @param {import('./types').PortfolioData} portfolio
+ * There is no top-level `name` field in the live schema (`data/defaultPortfolio.js`).
+ * The display name lives in the `hero` block, so look there — on any page that
+ * has one, not just `home`, because a user is free to move blocks around.
+ *
+ * @param {object} portfolio
+ * @returns {string} may be empty
+ */
+export function getPortfolioDisplayName(portfolio) {
+  const pages = portfolio?.pages;
+  if (!pages || typeof pages !== 'object') return '';
+
+  const preferredOrder = ['home', 'about', 'work', 'contact'];
+  const pageSlugs = [
+    ...preferredOrder.filter((slug) => pages[slug]),
+    ...Object.keys(pages).filter((slug) => !preferredOrder.includes(slug)),
+  ];
+
+  for (const pageSlug of pageSlugs) {
+    const blocks = pages[pageSlug]?.blocks;
+    if (!Array.isArray(blocks)) continue;
+    const hero = blocks.find((b) => b && b.type === 'hero' && b.visible !== false);
+    const name = typeof hero?.name === 'string' ? hero.name.trim() : '';
+    if (name) return name;
+  }
+
+  return '';
+}
+
+/**
+ * Lists every block that is actually visible on a page.
+ * A page whose blocks are all hidden still renders as a blank tab.
+ */
+function visibleBlocksOf(page) {
+  if (!page || !Array.isArray(page.blocks)) return null;
+  return page.blocks.filter((b) => b && b.visible !== false);
+}
+
+/**
+ * Validates a portfolio against the *live* schema before it is published.
+ *
+ * Schema reference (`data/defaultPortfolio.js`):
+ *   portfolio.pages[slug] = { blocks: Block[] }
+ *   Block = { id, type, visible, ...typeSpecificFields }
+ *
+ * Checks:
+ *   1. A hero name exists somewhere, so the published site is not anonymous.
+ *   2. The slug is present and well-formed.
+ *   3. At least one page exists.
+ *   4. Every page has a well-formed `blocks` array.
+ *   5. No page is left with zero visible blocks (it would render as a blank tab).
+ *
+ * @param {object} portfolio
  * @returns {{ valid: boolean, errors: Array<{ field: string, message: string }> }}
  */
 export function validatePortfolioForPublish(portfolio) {
   const errors = [];
 
-  // 1. Name must not be empty.
-  if (!portfolio.name || portfolio.name.trim() === '') {
-    errors.push({ field: 'name', message: 'Portfolio name is required' });
+  if (!portfolio || typeof portfolio !== 'object') {
+    return {
+      valid: false,
+      errors: [{ field: 'portfolio', message: 'Portfolio could not be read' }],
+    };
   }
 
-  // 2. Slug must match the required pattern.
-  if (!portfolio.slug || !SLUG_PATTERN.test(portfolio.slug)) {
-    errors.push({ field: 'slug', message: 'Slug must be lowercase with hyphens only' });
+  // 1. Display name.
+  if (!getPortfolioDisplayName(portfolio)) {
+    errors.push({
+      field: 'name',
+      message: 'Add your name to a Hero block before publishing',
+    });
   }
 
-  // 3. At least one page in pageOrder.
-  if (!Array.isArray(portfolio.pageOrder) || portfolio.pageOrder.length === 0) {
+  // 2. Slug.
+  if (!isValidSlug(portfolio.slug)) {
+    errors.push({
+      field: 'slug',
+      message: 'A public address is required (lowercase letters, numbers and hyphens only)',
+    });
+  }
+
+  // 3. At least one page.
+  const pages = portfolio.pages;
+  const pageSlugs =
+    pages && typeof pages === 'object' ? Object.keys(pages).filter((s) => s !== 'resume') : [];
+
+  if (pageSlugs.length === 0) {
     errors.push({ field: 'pages', message: 'Portfolio must have at least one page' });
-  } else {
-    // 4. Every slug in pageOrder must have a matching entry in pages.
-    for (const slug of portfolio.pageOrder) {
-      if (!portfolio.pages || !portfolio.pages[slug]) {
-        errors.push({
-          field: 'pages',
-          message: `Page "${slug}" is listed in order but has no content`,
-        });
-      }
-    }
-
-    // 5. Every page with content must have at least one section.
-    for (const slug of portfolio.pageOrder) {
-      const page = portfolio.pages && portfolio.pages[slug];
-      if (page && Array.isArray(page.sections) && page.sections.length === 0) {
-        errors.push({
-          field: `pages.${slug}`,
-          message: `Page "${page.title}" has no sections`,
-        });
-      }
-    }
-  }
-
-  if (errors.length > 0) {
     return { valid: false, errors };
   }
 
-  return { valid: true, errors: [] };
+  for (const pageSlug of pageSlugs) {
+    const visible = visibleBlocksOf(pages[pageSlug]);
+
+    // 4. Malformed page.
+    if (visible === null) {
+      errors.push({ field: `pages.${pageSlug}`, message: `Page "${pageSlug}" is malformed` });
+      continue;
+    }
+
+    // 5. Page with nothing visible.
+    if (visible.length === 0) {
+      const title = pages[pageSlug]?.title || pageSlug;
+      errors.push({
+        field: `pages.${pageSlug}`,
+        message: `Page "${title}" has no visible blocks`,
+      });
+    }
+  }
+
+  return errors.length > 0 ? { valid: false, errors } : { valid: true, errors: [] };
 }
 
 // ---------------------------------------------------------------------------

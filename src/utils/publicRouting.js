@@ -1,4 +1,5 @@
 import { seedPortfolio } from '../data/defaultPortfolio';
+import { normalizeTemplateFields } from './templateRegistry';
 
 /**
  * Searches localStorage across all accounts and seeds to find a portfolio by slug or id.
@@ -21,7 +22,11 @@ export function findPortfolioBySlugOrId(slugOrId) {
               const pSlug = String(p.slug || '').toLowerCase();
               return pId === target || pSlug === target;
             });
-            if (match) return match;
+            // Normalise before handing out: this route is reached in a fresh tab
+            // that never runs the store's read path, so it must fold any legacy
+            // `template` field into `templateId` itself. Otherwise a published
+            // site could render a different design from the builder.
+            if (match) return normalizeTemplateFields(match, `public route ${target}`);
           }
         }
       }

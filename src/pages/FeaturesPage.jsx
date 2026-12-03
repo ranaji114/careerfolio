@@ -13,8 +13,8 @@ const CORE_FEATURES = [
     highlights: [
       'Tailored persona presets: College Fresher, Full-Stack Dev, Frontend Specialist, AI/ML Researcher',
       'Automatic generation of 4 full pages (Home, Work case studies, About story, Contact)',
-      'Editable at any point directly from the live visual studio',
-      'Instant synchronization with your matching 1-page ATS resume',
+      'Editable at any point directly from the live studio',
+      'Exportable and shareable live link',
     ],
     mockPreview: {
       type: 'ai-demo',
@@ -23,22 +23,22 @@ const CORE_FEATURES = [
     },
   },
   {
-    id: 'ats-resume',
-    icon: '📄',
+    id: 'instant-sharing',
+    icon: '🌐',
     badge: 'CAREER ESSENTIAL',
     badgeColor: '#44F868',
-    title: 'Verified 1-Page ATS Resume Studio',
-    subtitle: 'Strict single-page A4 canvas with guaranteed ATS parser compliance.',
-    description: `Recruiters reject 75% of resumes before a human ever reads them due to broken formatting, multi-page overflow, and incompatible graphic columns. Careerfolio's resume engine strictly enforces single-page A4 bounds with semantic headers, machine-readable typography, and live PDF export.`,
+    title: 'Custom Vanities & Instant Publishing',
+    subtitle: 'Lightning fast edge distribution with personal slug links.',
+    description: `Deploy your personal presence instantly with zero configuration. Share clean vanity URLs with recruiters, clients, and collaborators, backed by real-time analytics.`,
     highlights: [
-      'Strict A4 single-page boundary enforcement — zero awkward page overflows',
-      'Live synchronized data from your portfolio projects, work history, and skill badges',
-      'Tested against Taleo, Workday, Lever, and Greenhouse ATS parsing algorithms',
-      '1-Click instant vector PDF download ready for job applications',
+      'Personal vanity slug creation (careerfolio.me/yourname)',
+      '1-Click instant publishing and unpublishing controls',
+      'Integrated real-time page visit analytics',
+      'Responsive edge-optimized delivery',
     ],
     mockPreview: {
-      type: 'resume-card',
-      stats: '100% Single Page · 0 Spills · High Parsing Score',
+      type: 'share-demo',
+      url: 'careerfolio.me/alex-chen',
     },
   },
   {
@@ -71,7 +71,7 @@ const CORE_FEATURES = [
     highlights: [
       'Instant ⌘K keyboard shortcut and mobile floating action pill',
       'Synthesized overview of primary tech stack and years of focus',
-      'Direct 1-click email, phone call, and ATS resume view triggers',
+      'Direct 1-click email and contact triggers',
       'Proven to increase recruiter engagement and response rates',
     ],
     mockPreview: {
@@ -142,7 +142,7 @@ export default function FeaturesPage({
             <h1>Engineered for talent that wants to make an impression.</h1>
             <p className="feat-hero-desc">
               Careerfolio is not just another website template. It is an end-to-end career leverage platform
-              combining bespoke multi-page websites, verified 1-page ATS resumes, and AI synthesis.
+              combining bespoke personal portfolios, showcased projects, and AI synthesis.
             </p>
           </motion.div>
 
@@ -151,7 +151,7 @@ export default function FeaturesPage({
               className="button button-lime"
               onClick={() => {
                 if (!user) {
-                  onRequireAuth('Create a free account to start building your portfolio & resume.');
+                  onRequireAuth('Create a free account to start building your portfolio.');
                   return;
                 }
                 onCreatePortfolio();
@@ -161,9 +161,9 @@ export default function FeaturesPage({
             </button>
             <button
               className="button button-outline"
-              onClick={() => onNavigate('templates')}
+              onClick={() => onNavigate('dashboard')}
             >
-              Browse 18+ Templates <span>↗</span>
+              Go to Workspace <span>↗</span>
             </button>
           </div>
         </div>
@@ -259,20 +259,14 @@ export default function FeaturesPage({
                         </div>
                       )}
 
-                      {feat.mockPreview.type === 'resume-card' && (
-                        <div className="feat-resume-preview">
-                          <div className="feat-res-sheet">
-                            <div className="feat-res-header-bar" />
-                            <div className="feat-res-line short" />
-                            <div className="feat-res-grid">
-                              <div className="feat-res-col" />
-                              <div className="feat-res-col wide" />
-                            </div>
-                            <div className="feat-res-line" />
-                            <div className="feat-res-badge-strip">
-                              <span style={{ background: '#46f6a5', color: '#000' }}>ATS OPTIMIZED</span>
-                              <span>STRICT 1-PAGE A4</span>
-                            </div>
+                      {feat.mockPreview.type === 'share-demo' && (
+                        <div className="feat-sync-preview">
+                          <div className="feat-sync-badge">
+                            <span>🔗 https://{feat.mockPreview.url}</span>
+                            <strong style={{ color: '#46f6a5' }}>● Live & Published</strong>
+                          </div>
+                          <div className="feat-sync-pill">
+                            <span>⚡ Instant Edge Delivery & Analytics</span>
                           </div>
                         </div>
                       )}
@@ -355,7 +349,7 @@ export default function FeaturesPage({
           transition={{ duration: 0.5 }}
         >
           <span className="feat-kicker">GET STARTED TODAY</span>
-          <h2>Build your complete portfolio and ATS resume in minutes.</h2>
+          <h2>Build your complete portfolio in minutes.</h2>
           <p>Join thousands of students, developers, and creators leveraging Careerfolio.</p>
           <div className="feat-cta-buttons">
             <button

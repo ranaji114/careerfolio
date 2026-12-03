@@ -87,10 +87,100 @@ export const RESUME_TEMPLATES = [
     layout: 'cli-terminal',
     styleClass: 'rt-matrix-cli-pro',
   },
+
+  // ─── Premium ATS-Friendly Templates (7) ───────────────────────────────────
+  {
+    id: 'executive-serif',
+    name: 'Executive Serif',
+    badge: 'PRO',
+    type: 'Executive Classic',
+    tagline: 'Centered serif masthead with thick rules — boardroom-grade executive polish',
+    premium: true,
+    font: 'serif',
+    accent: '#1e3a5f',
+    layout: 'executive-serif',
+    styleClass: 'rt-exec-serif',
+  },
+  {
+    id: 'tech-lead-two-column',
+    name: 'Tech Lead Two-Column',
+    badge: 'PRO',
+    type: 'Engineering Leadership',
+    tagline: 'Dark accent sidebar for stack & credentials, roomy main column for leadership wins',
+    premium: true,
+    font: 'sans',
+    accent: '#0ea5e9',
+    layout: 'dark-sidebar',
+    styleClass: 'rt-tech-lead',
+  },
+  {
+    id: 'academic-cv',
+    name: 'Academic CV',
+    badge: 'PRO',
+    type: 'Academic / Research',
+    tagline: 'Publication & talk-forward CV format built for research, faculty and PhD applications',
+    premium: true,
+    font: 'serif',
+    accent: '#7f1d1d',
+    layout: 'academic',
+    styleClass: 'rt-academic-cv',
+  },
+  {
+    id: 'hybrid-modern',
+    name: 'Hybrid Modern',
+    badge: 'PRO',
+    type: 'Hybrid Timeline',
+    tagline: 'Glowing timeline rail with milestone dots — narrative meets structure',
+    premium: true,
+    font: 'sans',
+    accent: '#8b5cf6',
+    layout: 'timeline-rail',
+    styleClass: 'rt-hybrid-modern',
+  },
+  {
+    id: 'sales-impact',
+    name: 'Sales Impact',
+    badge: 'PRO',
+    type: 'Revenue / GTM',
+    tagline: 'Metrics-first layout that spotlights quota attainment, ARR and bold numbers',
+    premium: true,
+    font: 'sans',
+    accent: '#ea580c',
+    layout: 'metrics-first',
+    styleClass: 'rt-sales-impact',
+  },
+  {
+    id: 'swiss-resume',
+    name: 'Swiss Resume',
+    badge: 'PRO',
+    type: 'Swiss / Grid',
+    tagline: 'Strict typographic grid, red accents, zero decoration — pure Helvetica discipline',
+    premium: true,
+    font: 'sans',
+    accent: '#dc2626',
+    layout: 'swiss-grid',
+    styleClass: 'rt-swiss-resume',
+  },
+  {
+    id: 'data-scientist',
+    name: 'Data Scientist',
+    badge: 'PRO',
+    type: 'Data / ML',
+    tagline: 'Skills matrix header with proficiency bars, engineered for ML & analytics roles',
+    premium: true,
+    font: 'sans',
+    accent: '#0891b2',
+    layout: 'skills-matrix',
+    styleClass: 'rt-data-scientist',
+  },
 ];
 
 export const freeResumeTemplateIds = new Set(
   RESUME_TEMPLATES.map((t) => t.id)
+);
+
+export const premiumResumeTemplateIds = new Set(
+  RESUME_TEMPLATES.filter((t) => t.premium).map((t) => t.id)
 );
 
 export function getResumeTemplate(id) {

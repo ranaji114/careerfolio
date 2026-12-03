@@ -568,6 +568,24 @@ h1, h2, h3 { line-height: 1; }
 }
 .bv2-back { color: #777; font-size: 13px; padding: 6px 10px; border-radius: 5px; }
 .bv2-back:hover { background: #252522; color: #ccc; }
+.bv2-history { display: flex; gap: 2px; }
+.bv2-history-btn {
+  color: #777; font-size: 14px; line-height: 1;
+  padding: 6px 9px; border-radius: 5px; min-width: 30px;
+}
+.bv2-history-btn:hover:not(:disabled) { background: #252522; color: #ccc; }
+.bv2-history-btn:disabled { color: #3a3a37; cursor: not-allowed; }
+.bv2-publish-error {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #2a1412; border-bottom: 1px solid #5c2b26; color: #fecaca;
+  padding: 10px 14px; font-size: 12.5px; flex-shrink: 0;
+}
+.bv2-publish-error strong { color: #fca5a5; white-space: nowrap; }
+.bv2-publish-error ul { margin: 0; padding-left: 16px; }
+.bv2-publish-error-close {
+  margin-left: auto; color: #fca5a5; font-size: 18px; line-height: 1; padding: 0 4px;
+}
+.bv2-publish-error-close:hover { color: #fff; }
 .bv2-topbar-center { display: flex; gap: 3px; background: #111110; border-radius: 8px; padding: 4px; }
 .bv2-tab { color: #777; padding: 6px 14px; font-size: 13px; border-radius: 5px; }
 .bv2-tab.active { background: #272725; color: #f0f0ec; }
@@ -1656,6 +1674,64 @@ h1, h2, h3 { line-height: 1; }
 .res-cli-star { color: #00ff66; }
 .res-cli-bullets { list-style: none; margin: 0; padding: 0; }
 .res-cli-bullets li { font-size: 11.5px; color: #86efac; margin-bottom: 2px; }
+
+/* 8. Academic Scholar & Research CV */
+.res-academic-cv {
+  font-family: 'Newsreader', 'Georgia', serif;
+  color: #1c1917;
+  padding: 34px 40px !important;
+  background: #fdfbf7;
+}
+.res-acad-header {
+  text-align: center;
+  border-bottom: 2px solid #1c1917;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.res-acad-name {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 4px;
+  color: #1c1917;
+}
+.res-acad-title {
+  font-size: 13.5px;
+  font-style: italic;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.res-acad-contact {
+  font-size: 11.5px;
+  color: #57534e;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.res-acad-sep { color: #a8a29e; margin: 0 4px; }
+.res-acad-sec { margin-bottom: 14px; }
+.res-acad-sec-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid #78716c;
+  padding-bottom: 3px;
+  margin: 0 0 8px;
+  color: #1c1917;
+}
+.res-acad-body { font-size: 12px; line-height: 1.5; color: #292524; margin: 0; }
+.res-acad-item { margin-bottom: 8px; }
+.res-acad-item-top { display: flex; justify-content: space-between; font-size: 12.5px; }
+.res-acad-inst, .res-acad-role, .res-acad-proj-title { font-weight: 700; color: #1c1917; }
+.res-acad-year { font-size: 11.5px; color: #78716c; font-style: italic; }
+.res-acad-degree, .res-acad-org { font-size: 12px; color: #44403c; margin: 2px 0 4px; }
+.res-acad-grade { color: #831843; font-weight: 600; }
+.res-acad-bullets { margin: 4px 0 0 16px; padding: 0; }
+.res-acad-bullets li { font-size: 11.5px; line-height: 1.45; color: #292524; margin-bottom: 2px; }
+.res-acad-tech { font-size: 11px; color: #78716c; font-style: italic; margin-top: 2px; }
+.res-acad-link a { text-decoration: none; font-size: 11.5px; font-weight: 600; }
 
 /* ─── PRINT STYLESHEET (Guaranteed Single-Page A4 PDF Output) ─── */
 @page {

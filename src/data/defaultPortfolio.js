@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid';
+import { resolveTemplateId } from '../utils/templateRegistry.js';
 
 // Block types supported in the visual editor
 export const BLOCK_TYPES = {
@@ -103,7 +104,11 @@ export function createBlock(type, overrides = {}) {
 export const emptyPortfolio = (userData = {}) => ({
   id: nanoid(10),
   slug: '',
-  templateId: 'obsidian',
+  // The one canonical template field. A legacy `template` is accepted here and
+  // normalised away by utils/templateRegistry.js; see that module for why.
+  templateId: resolveTemplateId(userData.templateId ?? userData.template, {
+    context: 'emptyPortfolio',
+  }),
   published: false,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),

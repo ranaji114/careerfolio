@@ -1,0 +1,4 @@
+# Cloudflare Pages SPA fallback
+# Public portfolio routes (/p/:slug) must serve the React app,
+# which reads the slug from the URL and renders the right site.
+/p/* /index.html 200
