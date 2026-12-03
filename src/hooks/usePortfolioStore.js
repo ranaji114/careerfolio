@@ -287,41 +287,6 @@ export function usePortfolios(userId) {
     };
   }, []);
 
-  // Cloud pull-in: when signed in with a cloud account, fetch the remote
-  // portfolio list and merge (newer updatedAt wins; local-only items stay).
-  useEffect(() => {
-    const session = readCloudSession();
-    if (!session || !keyRef.current) return undefined;
-    let cancelled = false;
-    (async () => {
-      try {
-        if (!(await cloudHealth())) return;
-        const remote = await cloud.listPortfolios();
-        if (cancelled || !Array.isArray(remote) || remote.length === 0) return;
-        primeSyncSnapshot(remote);
-        commit(
-          (prev) => {
-            const byId = new Map(prev.map((p) => [p.id, p]));
-            for (const item of remote) {
-              if (!item || !item.id) continue;
-              const local = byId.get(item.id);
-              if (!local || String(item.updatedAt || '') > String(local.updatedAt || '')) {
-                byId.set(item.id, normalizePortfolioList([item], 'cloud')[0] || item);
-              }
-            }
-            return [...byId.values()];
-          },
-          { recordHistory: false },
-        );
-      } catch {
-        /* offline / API down — local data remains the source of truth */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [storageKey, commit]);
-
   // ── Internal mutation core ──
 
   /** Applies an already-computed list: state now, persistence debounced. */
@@ -368,6 +333,42 @@ export function usePortfolios(userId) {
     },
     [applyList, syncHistoryFlags],
   );
+
+  // Cloud pull-in: when signed in with a cloud account, fetch the remote
+  // portfolio list and merge (newer updatedAt wins; local-only items stay).
+  // Defined after `commit` so the dependency never hits its temporal dead zone.
+  useEffect(() => {
+    const session = readCloudSession();
+    if (!session || !keyRef.current) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!(await cloudHealth())) return;
+        const remote = await cloud.listPortfolios();
+        if (cancelled || !Array.isArray(remote) || remote.length === 0) return;
+        primeSyncSnapshot(remote);
+        commit(
+          (prev) => {
+            const byId = new Map(prev.map((p) => [p.id, p]));
+            for (const item of remote) {
+              if (!item || !item.id) continue;
+              const local = byId.get(item.id);
+              if (!local || String(item.updatedAt || '') > String(local.updatedAt || '')) {
+                byId.set(item.id, normalizePortfolioList([item], 'cloud')[0] || item);
+              }
+            }
+            return [...byId.values()];
+          },
+          { recordHistory: false },
+        );
+      } catch {
+        /* offline / API down — local data remains the source of truth */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [storageKey, commit]);
 
   // ── Undo / redo ──
 

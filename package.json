@@ -24,6 +24,7 @@
     "vite": "latest"
   },
   "devDependencies": {
+    "jsdom": "^31.0.1",
     "vitest": "^2.0.0"
   }
 }
