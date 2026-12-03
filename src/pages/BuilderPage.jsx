@@ -1,4 +1,6 @@
+import '../editor/editor.css';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import PortfolioRenderer from '../templates/PortfolioRenderer';
 import { templates, freeTemplateIds, getTemplate } from '../data/templates';
 import { createBlock, BLOCK_TYPES } from '../data/defaultPortfolio';
@@ -91,30 +93,22 @@ function PortfolioName({ portfolio, onUpdate }) {
   };
 
   return (
-    <input
-      value={draft}
-      placeholder="Untitled portfolio"
-      aria-label="Portfolio name"
-      onChange={(e) => setDraftSynced(e.target.value)}
-      style={{
-        background: 'transparent',
-        border: `1px solid ${focused ? '#3a3a35' : 'transparent'}`,
-        borderRadius: 6,
-        color: '#f0f0ec',
-        fontSize: 14,
-        fontWeight: 700,
-        padding: '4px 8px',
-        width: 220,
-        outline: 'none',
-        cursor: 'text',
-      }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => { setFocused(false); commit(); }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') e.currentTarget.blur();
-        if (e.key === 'Escape') { setDraftSynced(value); e.currentTarget.blur(); }
-      }}
-    />
+    <div className="cfx-name-wrap">
+      <input
+        className="cfx-name"
+        value={draft}
+        placeholder="Untitled portfolio"
+        aria-label="Portfolio name"
+        onChange={(e) => setDraftSynced(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => { setFocused(false); commit(); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') { setDraftSynced(value); e.currentTarget.blur(); }
+        }}
+      />
+      <span className="cfx-name-pencil">✎</span>
+    </div>
   );
 }
 
@@ -142,74 +136,81 @@ function TemplatePill({ portfolio, isPro, onSelect, onUpgrade }) {
   };
 
   return (
-    <div ref={wrapRef} style={{ position: 'relative' }}>
+    <div ref={wrapRef} className="cfx-tmpl-wrap">
       <button
+        className="cfx-tmpl-pill"
         onClick={() => setOpen((o) => !o)}
         title="Switch template"
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: 7,
-          background: '#171715', border: '1px solid #2c2c28', borderRadius: 999,
-          color: '#c9cac0', fontSize: 12, fontWeight: 600, padding: '6px 13px', cursor: 'pointer',
-        }}
       >
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: active?.accent || '#a3e635', flexShrink: 0 }} />
-        {active?.name || 'Template'}
-        <span style={{ color: '#666', fontSize: 10 }}>▾</span>
+        <span className="cfx-tmpl-dot" style={{ background: active?.accent || '#7af844' }} />
+        <span className="cfx-tmpl-name">{active?.name || 'Template'}</span>
+        <span className="cfx-tmpl-caret">▾</span>
       </button>
 
-      {open && (
-        <div
-          style={{
-            position: 'absolute', top: 'calc(100% + 8px)', left: 0, zIndex: 500,
-            width: 420, maxWidth: '80vw', maxHeight: 420, overflowY: 'auto',
-            background: '#141412', border: '1px solid #2c2c28', borderRadius: 14,
-            padding: 12, boxShadow: '0 18px 50px rgba(0,0,0,0.55)',
-            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10,
-          }}
-        >
-          {templates.map((tmpl) => {
-            const locked = !isPro && !freeTemplateIds.has(tmpl.id);
-            const selected = portfolio?.templateId === tmpl.id;
-            return (
-              <button
-                key={tmpl.id}
-                onClick={() => pick(tmpl.id)}
-                title={locked ? 'Pro template — upgrade to unlock' : tmpl.name}
-                style={{
-                  textAlign: 'left', cursor: 'pointer', borderRadius: 10, overflow: 'hidden',
-                  border: selected ? '1px solid #a3e635' : '1px solid #2a2a26',
-                  background: '#0f0f0d', padding: 0,
-                }}
-              >
-                <div
-                  style={{
-                    background: tmpl.bg, color: tmpl.ink, padding: '14px 12px',
-                    minHeight: 64, display: 'flex', flexDirection: 'column', gap: 4,
-                  }}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="cfx-tmpl-menu"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+          >
+            {templates.map((tmpl) => {
+              const locked = !isPro && !freeTemplateIds.has(tmpl.id);
+              const selected = portfolio?.templateId === tmpl.id;
+              return (
+                <button
+                  key={tmpl.id}
+                  onClick={() => pick(tmpl.id)}
+                  title={locked ? 'Pro template — upgrade to unlock' : tmpl.name}
+                  className={`cfx-tmpl-card${selected ? ' selected' : ''}`}
                 >
-                  <span style={{ fontSize: 9, fontFamily: 'DM Mono, monospace', color: tmpl.accent, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    {tmpl.type}
-                  </span>
-                  <strong style={{ fontSize: 12.5 }}>{tmpl.name}</strong>
-                  <i style={{ display: 'block', width: 26, height: 3, borderRadius: 2, background: tmpl.accent }} />
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px' }}>
-                  <span style={{ fontSize: 10.5, color: '#8a8a84', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {tmpl.tone}
-                  </span>
-                  {selected && <em style={{ fontSize: 9.5, fontWeight: 800, color: '#a3e635', fontStyle: 'normal' }}>✓ Selected</em>}
-                  {locked && !selected && <em style={{ fontSize: 9.5, fontWeight: 800, color: '#e8b34b', fontStyle: 'normal' }}>Pro ✦</em>}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
+                  <div
+                    style={{
+                      background: tmpl.bg, color: tmpl.ink, padding: '14px 12px',
+                      minHeight: 64, display: 'flex', flexDirection: 'column', gap: 4,
+                    }}
+                  >
+                    <span style={{ fontSize: 9, fontFamily: 'DM Mono, monospace', color: tmpl.accent, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                      {tmpl.type}
+                    </span>
+                    <strong style={{ fontSize: 12.5 }}>{tmpl.name}</strong>
+                    <i style={{ display: 'block', width: 26, height: 3, borderRadius: 2, background: tmpl.accent }} />
+                  </div>
+                  <div className="cfx-tmpl-card-meta">
+                    <span className="cfx-tmpl-card-tone">{tmpl.tone}</span>
+                    {selected && <em className="cfx-tmpl-card-flag sel">✓ Selected</em>}
+                    {locked && !selected && <em className="cfx-tmpl-card-flag pro">Pro ✦</em>}
+                  </div>
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-// ─── Left panel: section navigator ───────────────────────────────────────────
+// ─── Left rail: page tiles + section navigator ───────────────────────────────
+
+const railListVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.03 } },
+};
+const railItemVariants = {
+  hidden: { opacity: 0, x: -6 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.18, ease: 'easeOut' } },
+};
+const addMenuVariants = {
+  hidden: { opacity: 0, y: 6, scale: 0.98 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.16, ease: 'easeOut', staggerChildren: 0.025 } },
+};
+const addItemVariants = {
+  hidden: { opacity: 0, y: 5 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.15, ease: 'easeOut' } },
+};
 
 function SectionNavigator({
   portfolio,
@@ -223,6 +224,24 @@ function SectionNavigator({
   onOpenResume,
 }) {
   const [addOpen, setAddOpen] = useState(false);
+  const addWrapRef = useRef(null);
+
+  // Escape / outside-click closes the add-section popover.
+  useEffect(() => {
+    if (!addOpen) return;
+    const onDocClick = (e) => {
+      if (addWrapRef.current && !addWrapRef.current.contains(e.target)) setAddOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setAddOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [addOpen]);
 
   const handleAdd = (blockType) => {
     onAddBlock(activePage, blockType);
@@ -232,139 +251,135 @@ function SectionNavigator({
   const hasResume = Boolean(portfolio?.resume);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div className="ep-panel-header" style={{ padding: '12px 16px' }}>
-        <span>Sections</span>
-        <button
-          className="ep-add-btn"
-          style={{ margin: 0, padding: '4px 10px', fontSize: 11 }}
-          onClick={() => setAddOpen((o) => !o)}
-          title="Add a section to this page"
-        >
-          {addOpen ? '× Cancel' : '+ Add section'}
-        </button>
-      </div>
-
-      {addOpen && (
-        <div className="ep-add-picker" style={{ padding: '12px 14px' }}>
-          <p className="ep-picker-label">Add to “{PAGE_META[activePage]?.label}” page</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {ADD_MENU_ORDER.map((type) => (
-              <button
-                key={type}
-                className="ep-picker-item"
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', fontSize: 12 }}
-                onClick={() => handleAdd(type)}
-              >
-                <span className="ep-picker-icon">{BLOCK_ICONS[type]}</span>
-                <span>{BLOCK_LABELS[type]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div style={{ flex: 1, overflowY: 'auto' }}>
+    <div className="cfx-rail-inner">
+      <div className="cfx-rail-label">Pages</div>
+      <div className="cfx-rail-pages">
         {PAGES.map((pageKey) => {
           const blocks = portfolio?.pages?.[pageKey]?.blocks || [];
           const pageActive = activePage === pageKey;
           const meta = PAGE_META[pageKey];
           return (
-            <div key={pageKey}>
-              <button
-                onClick={() => onChangePage(pageKey)}
-                style={{
-                  width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8,
-                  padding: '10px 16px', background: pageActive ? '#181816' : 'transparent',
-                  border: 'none', borderBottom: '1px solid #1e1e1c', cursor: 'pointer', textAlign: 'left',
-                  color: pageActive ? '#f0f0ec' : '#9a9a92',
-                }}
-              >
-                <span style={{ fontSize: 13, color: pageActive ? '#a3e635' : '#666' }}>{meta.icon}</span>
-                <strong style={{ fontSize: 12.5, fontWeight: 700 }}>{meta.label}</strong>
-                <span style={{ marginLeft: 'auto', fontSize: 10, fontFamily: 'DM Mono, monospace', color: '#555' }}>
-                  {blocks.length}
-                </span>
-              </button>
-
-              {blocks.map((block, idx) => {
-                const isActive = pageActive && activeBlockId === block.id;
-                return (
-                  <div
-                    key={block.id}
-                    className={`ep-block-item${isActive ? ' active' : ''}`}
-                    style={{ paddingLeft: 34 }}
-                    onClick={() => {
-                      if (!pageActive) onChangePage(pageKey);
-                      onSelectBlock(block.id);
-                    }}
-                  >
-                    <span className="ep-block-icon">{BLOCK_ICONS[block.type] || '◻'}</span>
-                    <div className="ep-block-item-info">
-                      <strong>{BLOCK_LABELS[block.type] || block.type}</strong>
-                    </div>
-                    <div className="ep-block-item-actions">
-                      {idx > 0 && (
-                        <button
-                          className="ep-icon-btn"
-                          title="Move up"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!pageActive) return;
-                            const next = [...blocks];
-                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
-                            onReorderBlocks(pageKey, next);
-                          }}
-                        >
-                          ↑
-                        </button>
-                      )}
-                      {idx < blocks.length - 1 && (
-                        <button
-                          className="ep-icon-btn"
-                          title="Move down"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!pageActive) return;
-                            const next = [...blocks];
-                            [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
-                            onReorderBlocks(pageKey, next);
-                          }}
-                        >
-                          ↓
-                        </button>
-                      )}
-                      <button
-                        className="ep-icon-btn ep-remove"
-                        title="Remove section"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRemoveBlock(pageKey, block.id);
-                        }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <button
+              key={pageKey}
+              className={`cfx-page-tile${pageActive ? ' active' : ''}`}
+              onClick={() => onChangePage(pageKey)}
+              title={`${meta.label} — ${blocks.length} section${blocks.length === 1 ? '' : 's'}`}
+            >
+              <span className="cfx-page-tile-icon">{meta.icon}</span>
+              <span className="cfx-page-tile-label">{meta.label}</span>
+              <span className="cfx-page-tile-count">{blocks.length}</span>
+            </button>
           );
         })}
+      </div>
+
+      <div className="cfx-rail-label">Sections · {PAGE_META[activePage]?.label}</div>
+
+      <div className="cfx-rail-blocks">
+        <motion.div
+          key={activePage}
+          variants={railListVariants}
+          initial="hidden"
+          animate="show"
+        >
+          {(portfolio?.pages?.[activePage]?.blocks || []).map((block, idx) => {
+            const isActive = activeBlockId === block.id;
+            return (
+              <motion.div
+                key={block.id}
+                variants={railItemVariants}
+                className={`cfx-block-row${isActive ? ' active' : ''}`}
+                onClick={() => onSelectBlock(block.id)}
+              >
+                <span className="cfx-block-row-icon">{BLOCK_ICONS[block.type] || '◻'}</span>
+                <span className="cfx-block-row-label">{BLOCK_LABELS[block.type] || block.type}</span>
+                <div className="cfx-block-row-actions">
+                  {idx > 0 && (
+                    <button
+                      className="cfx-rail-btn"
+                      title="Move up"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const next = [...(portfolio?.pages?.[activePage]?.blocks || [])];
+                        [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                        onReorderBlocks(activePage, next);
+                      }}
+                    >
+                      ↑
+                    </button>
+                  )}
+                  {idx < (portfolio?.pages?.[activePage]?.blocks || []).length - 1 && (
+                    <button
+                      className="cfx-rail-btn"
+                      title="Move down"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const next = [...(portfolio?.pages?.[activePage]?.blocks || [])];
+                        [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                        onReorderBlocks(activePage, next);
+                      }}
+                    >
+                      ↓
+                    </button>
+                  )}
+                  <button
+                    className="cfx-rail-btn danger"
+                    title="Remove section"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveBlock(activePage, block.id);
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        {/* '+ Add section' ghost row + floating popover */}
+        <div className="cfx-add-wrap" ref={addWrapRef}>
+          <button
+            className={`cfx-add-row${addOpen ? ' open' : ''}`}
+            onClick={() => setAddOpen((o) => !o)}
+            title="Add a section to this page"
+          >
+            <span className="cfx-add-plus">+</span>
+            <span className="cfx-add-row-label">Add section</span>
+          </button>
+
+          <AnimatePresence>
+            {addOpen && (
+              <motion.div
+                className="cfx-add-menu"
+                variants={addMenuVariants}
+                initial="hidden"
+                animate="show"
+                exit="hidden"
+              >
+                <p className="cfx-add-menu-label">Add to “{PAGE_META[activePage]?.label}” page</p>
+                {ADD_MENU_ORDER.map((type) => (
+                  <motion.button
+                    key={type}
+                    variants={addItemVariants}
+                    className="cfx-add-item"
+                    onClick={() => handleAdd(type)}
+                  >
+                    <span className="cfx-add-item-icon">{BLOCK_ICONS[type]}</span>
+                    <span>{BLOCK_LABELS[type]}</span>
+                  </motion.button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {hasResume && (
-          <button
-            onClick={onOpenResume}
-            style={{
-              width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8,
-              margin: '14px 0 16px', padding: '10px 16px', background: 'transparent', border: 'none',
-              borderTop: '1px solid #242420', cursor: 'pointer', textAlign: 'left', color: '#9a9a92',
-            }}
-            title="Open the full-screen resume builder"
-          >
-            <span style={{ fontSize: 13 }}>📄</span>
-            <strong style={{ fontSize: 12.5, fontWeight: 700 }}>Resume</strong>
-            <span style={{ marginLeft: 'auto', fontSize: 10, color: '#666' }}>Studio ↗</span>
+          <button className="cfx-resume-row" onClick={onOpenResume} title="Open the full-screen resume builder">
+            <span>📄</span>
+            <span className="cfx-resume-row-label">Resume</span>
+            <span className="cfx-resume-row-tag">Studio ↗</span>
           </button>
         )}
       </div>
@@ -389,6 +404,7 @@ export default function BuilderPage({
   const [tab, setTab] = useState(initialTab === 'resume' ? 'resume' : 'editor'); // 'editor' | 'resume'
   const [previewMode, setPreviewMode] = useState('desktop'); // 'desktop' | 'mobile'
   const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false); // bottom-sheet / overlay toggle (<820px)
 
   const t = getTemplate(portfolio?.templateId);
 
@@ -436,6 +452,7 @@ export default function BuilderPage({
     });
     setActivePage(page);
     setActiveBlockId(block.id);
+    setInspectorOpen(true); // no-op above 820px (the class only applies to the overlay)
   }, [onUpdate]);
 
   const handleRemoveBlock = useCallback((page, blockId) => {
@@ -474,6 +491,12 @@ export default function BuilderPage({
   const handleEditBlockFromPreview = useCallback((blockId) => {
     setActiveBlockId(blockId);
     setTab('editor');
+    setInspectorOpen(true); // no-op above 820px
+  }, []);
+
+  const handleSelectBlock = useCallback((blockId) => {
+    setActiveBlockId(blockId);
+    setInspectorOpen(true); // no-op above 820px
   }, []);
 
   const handleChangePage = useCallback((pg) => {
@@ -495,11 +518,11 @@ export default function BuilderPage({
   }
 
   return (
-    <div className="builder-v2">
+    <div className={`cfx-editor${inspectorOpen ? ' inspector-open' : ''}`}>
       {/* ── Top bar ── */}
-      <header className="bv2-topbar">
-        <div className="bv2-topbar-left">
-          <button className="bv2-back" onClick={onBack} title="Back to dashboard">← Back</button>
+      <header className="cfx-topbar">
+        <div className="cfx-topbar-left">
+          <button className="cfx-back" onClick={onBack} title="Back to dashboard" aria-label="Back to dashboard">←</button>
           <PortfolioName portfolio={portfolio} onUpdate={onUpdate} />
           <TemplatePill
             portfolio={portfolio}
@@ -509,45 +532,38 @@ export default function BuilderPage({
           />
         </div>
 
-        <div className="bv2-topbar-actions">
+        <div className={`cfx-status${portfolio?.published ? ' live' : ''}`}>
+          <span className="cfx-status-dot" />
+          <span className="cfx-status-text">{portfolio?.published ? 'Live' : 'Draft'}</span>
+        </div>
+
+        <div className="cfx-topbar-actions">
           <button
+            className="cfx-ai-btn"
             onClick={() => setShowAIAssistant(true)}
             title="Paste your details — AI structures them into your portfolio (works offline)"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              background: 'linear-gradient(135deg, #1e291e 0%, #173819 100%)',
-              color: '#a3e635', border: '1px solid #4ade8055',
-              fontSize: 12, fontWeight: 800, padding: '7px 14px', borderRadius: 8, cursor: 'pointer',
-            }}
           >
             ✨ AI Assistant
           </button>
-          <button
-            className="bv2-preview-btn"
-            onClick={onPreview}
-            title="Open full-screen preview"
-          >
+          <button className="cfx-ghost-btn" onClick={onPreview} title="Open full-screen preview">
             👁 Preview
           </button>
-          <span className={`bv2-pub-badge${portfolio?.published ? ' live' : ''}`}>
-            {portfolio?.published ? '● Live' : '○ Draft'}
-          </span>
-          <button className="button button-lime bv2-publish-btn" onClick={onPublish}>
+          <button className="cfx-publish-btn" onClick={onPublish}>
             {portfolio?.published ? 'Unpublish' : 'Publish ✦'}
           </button>
         </div>
       </header>
 
-      {/* ── Body: navigator · live preview · block editor ── */}
-      <div className="bv2-body">
-        {/* Left — section navigator */}
-        <aside className="bv2-left">
+      {/* ── Body: rail · live preview · block editor ── */}
+      <div className="cfx-body">
+        {/* Left — page + section navigator */}
+        <aside className="cfx-rail">
           <SectionNavigator
             portfolio={portfolio}
             activePage={activePage}
             activeBlockId={activeBlockId}
             onChangePage={handleChangePage}
-            onSelectBlock={setActiveBlockId}
+            onSelectBlock={handleSelectBlock}
             onAddBlock={handleAddBlock}
             onRemoveBlock={handleRemoveBlock}
             onReorderBlocks={handleReorderBlocks}
@@ -555,84 +571,131 @@ export default function BuilderPage({
           />
         </aside>
 
-        {/* Center — live preview, always visible */}
-        <div className={`bv2-preview-area${previewMode === 'mobile' ? ' mobile' : ''}`}>
-          <div className="bv2-preview-tabs">
-            {PAGES.map((pg) => (
-              <button
-                key={pg}
-                className={`bv2-preview-tab${activePage === pg ? ' active' : ''}`}
-                style={activePage === pg ? { color: t?.accent, borderBottomColor: t?.accent } : {}}
-                onClick={() => handleChangePage(pg)}
-              >
-                {PAGE_META[pg].label}
-              </button>
-            ))}
-            <div className="bv2-preview-toggle">
-              <button
-                className={previewMode === 'desktop' ? 'active' : ''}
-                onClick={() => setPreviewMode('desktop')}
-                title="Desktop preview"
-              >
-                ⬜
-              </button>
-              <button
-                className={previewMode === 'mobile' ? 'active' : ''}
-                onClick={() => setPreviewMode('mobile')}
-                title="Mobile preview"
-              >
-                ▯
-              </button>
-            </div>
-          </div>
+        {/* Center — live preview inside a device frame */}
+        <main className="cfx-canvas">
+          <div className={`cfx-device${previewMode === 'mobile' ? ' mobile' : ''}`}>
+            <div className="cfx-device-head">
+              <div className="cfx-page-pills">
+                {PAGES.map((pg) => (
+                  <button
+                    key={pg}
+                    className={`cfx-page-pill${activePage === pg ? ' active' : ''}`}
+                    style={activePage === pg && t?.accent ? { color: t.accent } : undefined}
+                    onClick={() => handleChangePage(pg)}
+                  >
+                    {activePage === pg && (
+                      <motion.span
+                        layoutId="cfx-page-pill-bg"
+                        className="cfx-page-pill-bg"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="cfx-page-pill-label">{PAGE_META[pg].label}</span>
+                  </button>
+                ))}
+              </div>
 
-          <div className={`bv2-preview-frame${previewMode === 'mobile' ? ' mobile-frame' : ''}`}>
-            <div className="bv2-preview-scroll">
-              <PortfolioRenderer
-                portfolio={portfolio}
-                page={activePage}
-                editMode
-                onEditBlock={handleEditBlockFromPreview}
-                onChangePage={handleChangePage}
-                isPro={isPro}
-              />
+              <div className="cfx-device-tools">
+                <div className="cfx-seg">
+                  <button
+                    className={`cfx-seg-btn${previewMode === 'desktop' ? ' active' : ''}`}
+                    onClick={() => setPreviewMode('desktop')}
+                    title="Desktop preview"
+                  >
+                    {previewMode === 'desktop' && (
+                      <motion.span
+                        layoutId="cfx-seg-bg"
+                        className="cfx-seg-bg"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="cfx-seg-icon">⬜</span>
+                  </button>
+                  <button
+                    className={`cfx-seg-btn${previewMode === 'mobile' ? ' active' : ''}`}
+                    onClick={() => setPreviewMode('mobile')}
+                    title="Mobile preview"
+                  >
+                    {previewMode === 'mobile' && (
+                      <motion.span
+                        layoutId="cfx-seg-bg"
+                        className="cfx-seg-bg"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="cfx-seg-icon">▯</span>
+                  </button>
+                </div>
+                <button
+                  className="cfx-inspector-fab"
+                  onClick={() => setInspectorOpen((o) => !o)}
+                  title="Toggle section editor"
+                >
+                  ✎
+                </button>
+              </div>
+            </div>
+
+            <div className="cfx-device-screen">
+              <div className="cfx-preview-scroll">
+                <PortfolioRenderer
+                  portfolio={portfolio}
+                  page={activePage}
+                  editMode
+                  onEditBlock={handleEditBlockFromPreview}
+                  onChangePage={handleChangePage}
+                  isPro={isPro}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </main>
 
         {/* Right — focused block editor */}
-        <aside
-          style={{
-            width: 360,
-            maxWidth: '100%',
-            flexShrink: 0,
-            background: '#121210',
-            borderLeft: '1px solid #242420',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {activeBlock ? (
-            <BlockEditor
-              block={activeBlock}
-              onChange={(nextData) => handleUpdateBlock(activeBlock.id, () => nextData)}
-              onClose={() => setActiveBlockId(null)}
-            />
-          ) : (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center' }}>
-              <div style={{ fontSize: 26, marginBottom: 10, opacity: 0.7 }}>✎</div>
-              <p style={{ margin: 0, fontSize: 13, color: '#8a8a84', lineHeight: 1.6 }}>
-                Select a section on the left
-                <br />
-                — or click any block in the preview —
-                <br />
-                to edit it here.
-              </p>
-            </div>
-          )}
+        <aside className="cfx-inspector">
+          <AnimatePresence mode="wait" initial={false}>
+            {activeBlock ? (
+              <motion.div
+                key={activeBlock.id}
+                className="cfx-inspector-body"
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+              >
+                <BlockEditor
+                  block={activeBlock}
+                  onChange={(nextData) => handleUpdateBlock(activeBlock.id, () => nextData)}
+                  onClose={() => setActiveBlockId(null)}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="cfx-inspector-empty"
+                className="cfx-inspector-empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="cfx-empty-art">✎</div>
+                <p className="cfx-empty-text">
+                  Select a section on the left
+                  <br />
+                  — or click any block in the preview —
+                  <br />
+                  to edit it here.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </aside>
       </div>
+
+      {/* scrim behind the inspector overlay (visible <820px) */}
+      {inspectorOpen && (
+        <div className="cfx-scrim" onClick={() => setInspectorOpen(false)} />
+      )}
 
       {/* ── Modals ── */}
       {showAIAssistant && (
